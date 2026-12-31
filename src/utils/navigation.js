@@ -5,6 +5,7 @@ export const searchUrl = query => '/colecciones' + (String(query ?? '').trim() ?
 export const collectionUrl = (id = 'todos') => '/colecciones' + (id === 'todos' ? '' : '?coleccion=' + encodeURIComponent(canonicalCollection(id)))
 
 export const productUrl = id => '/catalogo?producto=' + encodeURIComponent(String(id ?? '').trim())
+export const adminUrl = '/admin'
 
 export function generalCatalogUrl({ category = '', subcategory = '', product = '', all = false } = {}) {
   const cleanProduct = String(product ?? '').trim()
@@ -40,6 +41,7 @@ export function readRoute(location) {
   const flowerPairs = params.getAll('flor').map(value => value.split(':', 2))
   const rawSubcategory = (params.get('subcategoria') || '').trim().slice(0, 64)
   return {
+    admin: /^\/admin(?:\/.*)?$/.test(url.pathname),
     catalog: /^\/colecciones\/?$/.test(url.pathname),
     generalCatalog: /^\/catalogo\/?$/.test(url.pathname),
     category: (params.get('categoria') || '').trim().slice(0, 64),

@@ -109,7 +109,7 @@ export function validateSection(section, rows) {
       if (row.imagen && !idValid(row.imagen) && !cloudinaryImageUrl(row.imagen)) throw Error('Usa una clave de imagen o un enlace HTTPS público de Cloudinary')
     }
     if (section === 'preguntas' && (!row.pregunta || !row.respuesta)) throw Error('Pregunta vacía')
-    if (section === 'momentos' && (!row.descripcion || !idValid(row.imagen))) throw Error('Fotografía de entrega inválida')
+    if (section === 'momentos' && (!row.descripcion || (!idValid(row.imagen) && !cloudinaryImageUrl(row.imagen)))) throw Error('Fotografía de entrega inválida')
     return row
   })
   if (['negocio', 'portada', 'informacion'].includes(section)) {
