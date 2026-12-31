@@ -5,6 +5,7 @@ import {
   loadCatalogFromFirestore,
 } from '../../lib/catalogStore.js'
 import { navigate } from '../../utils/navigation.js'
+import AdminIcon from './AdminIcons.jsx'
 import AdminToast from './AdminToast.jsx'
 import { logoutAdmin } from './auth.js'
 import BusinessFaqManager from './BusinessFaqManager.jsx'
@@ -15,12 +16,12 @@ import MomentsManager from './MomentsManager.jsx'
 import ProductsManager from './ProductsManager.jsx'
 
 const ADMIN_TABS = [
-  { id: 'productos', label: 'Productos' },
-  { id: 'colecciones', label: 'Colecciones' },
-  { id: 'carrusel', label: 'Carrusel' },
-  { id: 'momentos', label: 'Momentos' },
-  { id: 'portada', label: 'Portada' },
-  { id: 'negocio', label: 'Negocio y FAQ' },
+  { id: 'productos', label: 'Productos', short: 'Productos', subtitle: 'Arreglos, precios, ofertas y extras' },
+  { id: 'colecciones', label: 'Colecciones', short: 'Colecciones', subtitle: 'Categorías, orden y portadas' },
+  { id: 'carrusel', label: 'Carrusel', short: 'Carrusel', subtitle: 'Destacados de la portada' },
+  { id: 'momentos', label: 'Momentos', short: 'Momentos', subtitle: 'Galería de entregas reales' },
+  { id: 'portada', label: 'Portada', short: 'Portada', subtitle: 'Textos del hero e historia' },
+  { id: 'negocio', label: 'Negocio y FAQ', short: 'Negocio', subtitle: 'Contacto, información y respaldo' },
 ]
 
 export default function AdminShell({ user, content }) {
@@ -30,6 +31,15 @@ export default function AdminShell({ user, content }) {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
   const [pendingTab, setPendingTab] = useState(null)
   const currentTab = ADMIN_TABS.find(tab => tab.id === activeTab) ?? ADMIN_TABS[0]
+
+  const counts = {
+    productos: content.productos?.rows?.length ?? 0,
+    colecciones: (content.categorias?.rows?.length ?? 0) + (content.categorias_principales?.rows?.length ?? 0),
+    carrusel: content.carrusel?.rows?.length ?? 0,
+    momentos: content.momentos?.rows?.length ?? 0,
+    portada: content.portada?.rows?.length ?? 0,
+    negocio: (content.negocio?.rows?.length ?? 0) + (content.preguntas?.rows?.length ?? 0),
+  }
 
   const showToast = useCallback((text, type = 'success') => {
     setToast({ text, type, id: Date.now() })
@@ -75,142 +85,27 @@ export default function AdminShell({ user, content }) {
     }
   }
 
+  const sourceLabel = content.productos?.source || 'backup'
+
   return (
-    <div className="min-h-screen bg-[#0c0b0a] text-[#efe7d6] flex flex-col">
-      {/* Barra superior móvil-first */}
-      <header className="sticky top-0 z-20 bg-[#16130f]/95 backdrop-blur border-b border-[#2c271f] px-4 py-3">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+    <div className="admin-shell min-h-screen flex">
+      {/* Barra lateral fija en escritorio */}
+      <aside className="admin-sidebar hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen p-4 gap-5">
+        <div className="flex items-center gap-3 px-2 pt-1">
+          <div className="admin-logo-halo shrink-0">
+            <img
+              src="/media/logo.webp"
+              alt="Anthalis"
+              className="w-11 h-11 object-contain mix-blend-lighten relative"
+            />
+          </div>
           <div className="min-w-0">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#c8a45c]">Anthalis · Admin</p>
-            <h1 className="text-base sm:text-lg font-serif text-[#efe7d6] truncate">{currentTab.label}</h1>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <a
-              href="/"
-              onClick={e => {
-                e.preventDefault()
-                navigate('/')
-              }}
-              className="min-h-[40px] px-3 rounded-xl border border-[#2c271f] bg-[#0c0b0a] text-xs text-[#efe7d6] flex items-center hover:border-[#c8a45c]"
-            >
-              Ver tienda
-            </a>
-            <button
-              type="button"
-              onClick={() => void logoutAdmin()}
-              className="min-h-[40px] px-3 rounded-xl border border-[#2c271f] bg-[#0c0b0a] text-xs text-[#b8ad98] hover:text-[#efe7d6] cursor-pointer"
-            >
-              Salir
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Contenido principal */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-28 space-y-5">
-        <div className="rounded-2xl border border-[#2c271f] bg-[#16130f] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-[#b8ad98] truncate">
-            Sesión: <strong className="text-[#efe7d6]">{user?.email}</strong>
-          </span>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-full bg-[#0c0b0a] border border-[#2c271f] text-[#b8ad98]">
-              Fuente: <strong className="text-[#e2c585]">{content.productos?.source || 'backup'}</strong>
-            </span>
-            <button
-              type="button"
-              disabled={syncing}
-              onClick={handleForceSync}
-              className="min-h-[34px] px-3 rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-[#efe7d6] hover:border-[#c8a45c] disabled:opacity-50 cursor-pointer"
-            >
-              {syncing ? 'Sincronizando…' : 'Sincronizar'}
-            </button>
+            <p className="admin-heading text-base text-[#e2c585] leading-tight">Anthalis</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#b8ad98]">Panel Admin</p>
           </div>
         </div>
 
-        {pendingTab && (
-          <div
-            role="alert"
-            className="rounded-2xl border border-[#c8a45c]/60 bg-[#1d170f] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
-          >
-            <span className="text-[#efe7d6]">
-              Tienes cambios sin guardar en <strong>{currentTab.label}</strong>. ¿Deseas descartarlos y cambiar de sección?
-            </span>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={confirmDiscardAndSwitch}
-                className="min-h-[40px] px-3.5 rounded-xl bg-red-600 text-white font-semibold cursor-pointer"
-              >
-                Descartar y cambiar
-              </button>
-              <button
-                type="button"
-                onClick={() => setPendingTab(null)}
-                className="min-h-[40px] px-3.5 rounded-xl border border-[#2c271f] bg-[#0c0b0a] text-[#efe7d6] cursor-pointer"
-              >
-                Seguir editando
-              </button>
-            </div>
-          </div>
-        )}
-
-        {activeTab === 'productos' && (
-          <ProductsManager
-            products={content.productos?.rows ?? []}
-            categories={content.categorias?.rows ?? []}
-            user={user}
-            onNotify={showToast}
-            onDirtyChange={setHasUnsavedChanges}
-          />
-        )}
-
-        {activeTab === 'colecciones' && (
-          <CollectionsManager
-            mainCategories={content.categorias_principales?.rows ?? []}
-            categories={content.categorias?.rows ?? []}
-            user={user}
-            onNotify={showToast}
-          />
-        )}
-
-        {activeTab === 'carrusel' && (
-          <CarouselManager
-            slides={content.carrusel?.rows ?? []}
-            products={content.productos?.rows ?? []}
-            categories={content.categorias?.rows ?? []}
-            user={user}
-            onNotify={showToast}
-          />
-        )}
-
-        {activeTab === 'momentos' && (
-          <MomentsManager moments={content.momentos?.rows ?? []} user={user} onNotify={showToast} />
-        )}
-
-        {activeTab === 'portada' && (
-          <HomeEditor rows={content.portada?.rows ?? []} onNotify={showToast} onDirtyChange={setHasUnsavedChanges} />
-        )}
-
-        {activeTab === 'negocio' && (
-          <BusinessFaqManager
-            businessRows={content.negocio?.rows ?? []}
-            infoRows={content.informacion?.rows ?? []}
-            faqRows={content.preguntas?.rows ?? []}
-            content={content}
-            onNotify={showToast}
-            onDirtyChange={setHasUnsavedChanges}
-          />
-        )}
-      </main>
-
-      <AdminToast toast={toast} onClose={closeToast} />
-
-      {/* Navegación inferior fija en móvil */}
-      <nav
-        aria-label="Secciones del panel"
-        className="fixed bottom-0 inset-x-0 z-20 bg-[#16130f]/95 backdrop-blur border-t border-[#2c271f] px-2.5 py-2"
-      >
-        <div className="max-w-5xl mx-auto flex items-center gap-1.5 overflow-x-auto">
+        <nav aria-label="Secciones del panel" className="flex-1 space-y-1">
           {ADMIN_TABS.map(tab => {
             const active = tab.id === activeTab
             return (
@@ -218,13 +113,238 @@ export default function AdminShell({ user, content }) {
                 key={tab.id}
                 type="button"
                 onClick={() => requestTabChange(tab.id)}
-                className={`min-h-[44px] px-3.5 rounded-xl text-xs whitespace-nowrap shrink-0 border transition cursor-pointer ${
+                className={`w-full min-h-[44px] px-3 rounded-xl flex items-center justify-between gap-2 text-xs transition cursor-pointer border ${
                   active
-                    ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-bold'
-                    : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f] hover:text-[#efe7d6]'
+                    ? 'bg-[#1f1912] border-[#c8a45c]/60 text-[#efe7d6] font-semibold'
+                    : 'bg-transparent border-transparent text-[#b8ad98] hover:text-[#efe7d6] hover:bg-[#16130f]'
                 }`}
               >
-                {tab.label}
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <AdminIcon
+                    name={tab.id}
+                    size={17}
+                    className={active ? 'text-[#e2c585]' : 'text-[#8f8574]'}
+                  />
+                  <span className="truncate">{tab.label}</span>
+                </span>
+                <span
+                  className={`admin-num text-[10px] px-2 py-0.5 rounded-full ${
+                    active ? 'bg-[#c8a45c]/20 text-[#e2c585]' : 'bg-[#0c0b0a] text-[#8f8574]'
+                  }`}
+                >
+                  {counts[tab.id]}
+                </span>
+              </button>
+            )
+          })}
+        </nav>
+
+        <div className="space-y-2.5 pt-3 border-t border-[#2c271f]">
+          <div className="rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 space-y-1.5 text-[11px]">
+            <p className="text-[#8f8574] uppercase tracking-[0.14em] text-[9px]">Sesión activa</p>
+            <p className="text-[#efe7d6] font-medium truncate" title={user?.email}>
+              {user?.email}
+            </p>
+            <p className="text-[#b8ad98] flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              Fuente: <strong className="text-[#e2c585]">{sourceLabel}</strong>
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={handleForceSync}
+            className="w-full min-h-[40px] px-3 rounded-xl border border-[#2c271f] bg-[#0c0b0a] text-xs text-[#efe7d6] hover:border-[#c8a45c]/60 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+          >
+            <AdminIcon name="sync" size={15} className={syncing ? 'animate-spin' : ''} />
+            <span>{syncing ? 'Sincronizando…' : 'Sincronizar'}</span>
+          </button>
+
+          <div className="grid grid-cols-2 gap-2">
+            <a
+              href="/"
+              onClick={e => {
+                e.preventDefault()
+                navigate('/')
+              }}
+              className="min-h-[40px] px-2 rounded-xl border border-[#2c271f] bg-[#0c0b0a] text-xs text-[#efe7d6] hover:border-[#c8a45c]/60 flex items-center justify-center gap-1.5"
+            >
+              <AdminIcon name="external" size={14} />
+              <span>Tienda</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => void logoutAdmin()}
+              className="min-h-[40px] px-2 rounded-xl border border-[#2c271f] bg-[#0c0b0a] text-xs text-[#b8ad98] hover:text-[#efe7d6] flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <AdminIcon name="logout" size={14} />
+              <span>Salir</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Columna principal */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Cabecera móvil + barra superior escritorio */}
+        <header className="sticky top-0 z-20 bg-[#100d0a]/90 backdrop-blur border-b border-[#2c271f] px-4 py-3">
+          <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/media/logo.webp"
+                alt="Anthalis"
+                className="w-8 h-8 object-contain mix-blend-lighten lg:hidden shrink-0"
+              />
+              <div className="min-w-0">
+                <h1 className="admin-heading text-base sm:text-xl text-[#efe7d6] truncate leading-tight">
+                  {currentTab.label}
+                </h1>
+                <p className="text-[11px] text-[#8f8574] truncate">{currentTab.subtitle}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0 lg:hidden">
+              <button
+                type="button"
+                disabled={syncing}
+                onClick={handleForceSync}
+                aria-label="Sincronizar con Firestore"
+                className="min-w-[40px] min-h-[40px] rounded-xl border border-[#2c271f] bg-[#16130f] text-[#efe7d6] flex items-center justify-center disabled:opacity-50 cursor-pointer"
+              >
+                <AdminIcon name="sync" size={16} className={syncing ? 'animate-spin' : ''} />
+              </button>
+              <a
+                href="/"
+                onClick={e => {
+                  e.preventDefault()
+                  navigate('/')
+                }}
+                aria-label="Ver tienda"
+                className="min-w-[40px] min-h-[40px] rounded-xl border border-[#2c271f] bg-[#16130f] text-[#e2c585] flex items-center justify-center"
+              >
+                <AdminIcon name="external" size={16} />
+              </a>
+              <button
+                type="button"
+                onClick={() => void logoutAdmin()}
+                aria-label="Cerrar sesión"
+                className="min-w-[40px] min-h-[40px] rounded-xl border border-[#2c271f] bg-[#16130f] text-[#b8ad98] flex items-center justify-center cursor-pointer"
+              >
+                <AdminIcon name="logout" size={16} />
+              </button>
+            </div>
+
+            <div className="hidden lg:flex items-center gap-2 text-xs text-[#b8ad98] shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span>Conectado · {sourceLabel}</span>
+            </div>
+          </div>
+        </header>
+
+        {/* Contenido principal */}
+        <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-28 lg:pb-10 space-y-5">
+          {pendingTab && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-[#c8a45c]/60 bg-[#1d170f] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs shadow-lg"
+            >
+              <span className="text-[#efe7d6]">
+                Tienes cambios sin guardar en <strong>{currentTab.label}</strong>. ¿Deseas descartarlos y cambiar de sección?
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={confirmDiscardAndSwitch}
+                  className="min-h-[40px] px-3.5 rounded-xl bg-red-600 text-white font-semibold cursor-pointer"
+                >
+                  Descartar y cambiar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendingTab(null)}
+                  className="min-h-[40px] px-3.5 rounded-xl border border-[#2c271f] bg-[#0c0b0a] text-[#efe7d6] cursor-pointer"
+                >
+                  Seguir editando
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'productos' && (
+            <ProductsManager
+              products={content.productos?.rows ?? []}
+              categories={content.categorias?.rows ?? []}
+              user={user}
+              onNotify={showToast}
+              onDirtyChange={setHasUnsavedChanges}
+            />
+          )}
+
+          {activeTab === 'colecciones' && (
+            <CollectionsManager
+              mainCategories={content.categorias_principales?.rows ?? []}
+              categories={content.categorias?.rows ?? []}
+              user={user}
+              onNotify={showToast}
+            />
+          )}
+
+          {activeTab === 'carrusel' && (
+            <CarouselManager
+              slides={content.carrusel?.rows ?? []}
+              products={content.productos?.rows ?? []}
+              categories={content.categorias?.rows ?? []}
+              user={user}
+              onNotify={showToast}
+            />
+          )}
+
+          {activeTab === 'momentos' && (
+            <MomentsManager moments={content.momentos?.rows ?? []} user={user} onNotify={showToast} />
+          )}
+
+          {activeTab === 'portada' && (
+            <HomeEditor rows={content.portada?.rows ?? []} onNotify={showToast} onDirtyChange={setHasUnsavedChanges} />
+          )}
+
+          {activeTab === 'negocio' && (
+            <BusinessFaqManager
+              businessRows={content.negocio?.rows ?? []}
+              infoRows={content.informacion?.rows ?? []}
+              faqRows={content.preguntas?.rows ?? []}
+              content={content}
+              onNotify={showToast}
+              onDirtyChange={setHasUnsavedChanges}
+            />
+          )}
+        </main>
+      </div>
+
+      <AdminToast toast={toast} onClose={closeToast} />
+
+      {/* Navegación inferior fija en móvil */}
+      <nav
+        aria-label="Secciones del panel"
+        className="admin-mobile-nav lg:hidden fixed bottom-0 inset-x-0 z-20 backdrop-blur px-1.5 pt-2"
+      >
+        <div className="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
+          {ADMIN_TABS.map(tab => {
+            const active = tab.id === activeTab
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                data-active={active}
+                onClick={() => requestTabChange(tab.id)}
+                className={`admin-mobile-tab min-h-[50px] px-1 rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+                  active ? 'text-[#e2c585]' : 'text-[#8f8574] hover:text-[#efe7d6]'
+                }`}
+              >
+                <AdminIcon name={tab.id} size={18} />
+                <span className="text-[10px] leading-none truncate max-w-full font-medium">
+                  {tab.short}
+                </span>
               </button>
             )
           })}

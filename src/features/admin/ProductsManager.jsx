@@ -4,6 +4,8 @@ import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { money, priceCents } from '../../utils/content.js'
 import { requiresQuote } from '../../utils/presentation.js'
 import { hasOffer } from '../../utils/pricing.js'
+import AdminIcon from './AdminIcons.jsx'
+import ProductEditor from './ProductEditor.jsx'
 
 function safePriceCents(value) {
   if (!value) return null
@@ -13,7 +15,6 @@ function safePriceCents(value) {
     return null
   }
 }
-import ProductEditor from './ProductEditor.jsx'
 import {
   createEmptyProduct,
   deleteProduct,
@@ -188,8 +189,8 @@ export default function ProductsManager({ products = [], categories = [], user, 
       {/* Cabecera y botón crear */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-serif text-[#e2c585]">Catálogo de productos</h2>
-          <p className="text-xs text-[#b8ad98] tabular-nums">
+          <h2 className="admin-heading text-lg text-[#e2c585]">Catálogo de productos</h2>
+          <p className="text-xs text-[#b8ad98] admin-num">
             Mostrando {filtered.length} de {products.length} arreglos
           </p>
         </div>
@@ -204,9 +205,10 @@ export default function ProductsManager({ products = [], categories = [], user, 
               originalId: '',
             })
           }}
-          className="min-h-[44px] px-4 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-xs font-semibold hover:bg-[#1d1810] cursor-pointer"
+          className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
         >
-          + Nuevo arreglo
+          <AdminIcon name="plus" size={16} />
+          <span>Nuevo arreglo</span>
         </button>
       </div>
 
@@ -225,10 +227,10 @@ export default function ProductsManager({ products = [], categories = [], user, 
       {/* Resumen rápido clicable */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         {[
-          { id: 'visibles', label: 'Visibles', value: summary.visibles, accent: 'text-emerald-300' },
-          { id: 'ocultos', label: 'Ocultos', value: summary.ocultos, accent: 'text-[#b8ad98]' },
-          { id: 'agotados', label: 'Agotados', value: summary.agotados, accent: 'text-amber-300' },
-          { id: 'oferta', label: 'Ofertas', value: summary.ofertas, accent: 'text-[#e2c585]' },
+          { id: 'visibles', label: 'Visibles', value: summary.visibles, accent: 'text-emerald-300', bar: 'bg-emerald-400' },
+          { id: 'ocultos', label: 'Ocultos', value: summary.ocultos, accent: 'text-[#b8ad98]', bar: 'bg-[#8f8574]' },
+          { id: 'agotados', label: 'Agotados', value: summary.agotados, accent: 'text-amber-300', bar: 'bg-amber-400' },
+          { id: 'oferta', label: 'Ofertas', value: summary.ofertas, accent: 'text-[#e2c585]', bar: 'bg-[#c8a45c]' },
         ].map(kpi => {
           const active = status === kpi.id
           return (
@@ -236,35 +238,38 @@ export default function ProductsManager({ products = [], categories = [], user, 
               key={kpi.id}
               type="button"
               onClick={() => setStatus(active ? 'todos' : kpi.id)}
-              className={`min-h-[60px] rounded-2xl border px-3.5 py-2.5 text-left transition cursor-pointer ${
-                active
-                  ? 'bg-[#1f1a13] border-[#c8a45c]'
-                  : 'bg-[#16130f] border-[#2c271f] hover:border-[#7a5f2c]'
+              className={`admin-card admin-card-interactive relative overflow-hidden min-h-[68px] rounded-2xl px-4 py-3 text-left cursor-pointer ${
+                active ? '!border-[#c8a45c] bg-[#1f1a13]' : ''
               }`}
             >
-              <span className={`block text-xl font-bold tabular-nums leading-tight ${kpi.accent}`}>
+              {active && (
+                <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[2px] ${kpi.bar}`} />
+              )}
+              <span className={`block text-2xl font-bold admin-num leading-tight ${kpi.accent}`}>
                 {kpi.value}
               </span>
-              <span className="block text-[11px] text-[#b8ad98]">{kpi.label}</span>
+              <span className="block text-[11px] uppercase tracking-[0.08em] text-[#b8ad98] mt-0.5">
+                {kpi.label}
+              </span>
             </button>
           )
         })}
       </div>
 
       {/* Buscador y filtros */}
-      <div className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-3.5 space-y-3">
+      <div className="admin-card rounded-2xl p-3.5 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <input
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Buscar por nombre, flor o código..."
-            className="sm:col-span-2 min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3.5 text-sm text-[#efe7d6] placeholder:text-[#6f6657] focus:outline-none focus:border-[#c8a45c]"
+            className="admin-input sm:col-span-2 min-h-[44px] rounded-xl px-3.5 text-sm"
           />
           <select
             value={category}
             onChange={e => setCategory(e.target.value)}
-            className="min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+            className="admin-input min-h-[44px] rounded-xl px-3 text-sm"
           >
             <option value="todos">Todas las colecciones</option>
             {categories.map(cat => (
@@ -332,7 +337,7 @@ export default function ProductsManager({ products = [], categories = [], user, 
           return (
             <article
               key={product.id}
-              className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-3.5 flex gap-3 items-start"
+              className="admin-card admin-card-interactive rounded-2xl p-3.5 flex gap-3.5 items-start"
             >
               <img
                 src={imageFor(product.imagen)}
@@ -343,7 +348,7 @@ export default function ProductsManager({ products = [], categories = [], user, 
               <div className="flex-1 min-w-0 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="font-serif text-sm text-[#efe7d6] truncate">{product.nombre}</h3>
+                    <h3 className="admin-heading text-sm text-[#efe7d6] truncate">{product.nombre}</h3>
                     <p className="text-[11px] text-[#b8ad98] truncate">
                       {categoryNameById.get(product.categoria) || product.categoria}
                       {product.talla ? ` · ${product.talla}` : ''}
@@ -353,9 +358,12 @@ export default function ProductsManager({ products = [], categories = [], user, 
                     <button
                       type="button"
                       onClick={() => handleDuplicateProduct(product.id)}
-                      className="min-h-[36px] px-2.5 rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-[11px] text-[#b8ad98] hover:text-[#efe7d6] hover:border-[#c8a45c]/50 cursor-pointer"
+                      title="Duplicar arreglo"
+                      aria-label={`Duplicar ${product.nombre}`}
+                      className="min-h-[36px] px-2.5 rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-[11px] text-[#b8ad98] hover:text-[#efe7d6] hover:border-[#c8a45c]/50 inline-flex items-center gap-1 cursor-pointer"
                     >
-                      Duplicar
+                      <AdminIcon name="copy" size={13} />
+                      <span className="hidden sm:inline">Duplicar</span>
                     </button>
                     <button
                       type="button"
@@ -364,9 +372,10 @@ export default function ProductsManager({ products = [], categories = [], user, 
                         setNotice('')
                         setEditing({ product, isNew: false, originalId: product.id })
                       }}
-                      className="min-h-[36px] px-3 rounded-lg border border-[#c8a45c]/70 text-xs text-[#e2c585] hover:bg-[#1d1810] cursor-pointer"
+                      className="min-h-[36px] px-3 rounded-lg border border-[#c8a45c]/70 bg-[#0c0b0a] text-xs text-[#e2c585] hover:bg-[#1d1810] inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      Editar
+                      <AdminIcon name="edit" size={13} />
+                      <span>Editar</span>
                     </button>
                   </div>
                 </div>
@@ -398,17 +407,22 @@ export default function ProductsManager({ products = [], categories = [], user, 
                 </div>
 
                 {/* Switches rápidos */}
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div className="flex flex-wrap gap-1.5 pt-1">
                   <button
                     type="button"
                     disabled={saving}
                     onClick={() => handleQuickToggle(product.id, 'visible')}
-                    className={`min-h-[34px] px-2.5 rounded-lg text-[11px] border cursor-pointer ${
+                    className={`min-h-[34px] px-2.5 rounded-full text-[11px] border inline-flex items-center gap-1.5 cursor-pointer transition ${
                       product.visible === 'SI'
-                        ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+                        ? 'bg-emerald-950/45 border-emerald-500/40 text-emerald-200'
                         : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574]'
                     }`}
                   >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        product.visible === 'SI' ? 'bg-emerald-400' : 'bg-[#6f6657]'
+                      }`}
+                    />
                     {product.visible === 'SI' ? 'Visible' : 'Oculto'}
                   </button>
 
@@ -416,12 +430,17 @@ export default function ProductsManager({ products = [], categories = [], user, 
                     type="button"
                     disabled={saving}
                     onClick={() => handleQuickToggle(product.id, 'disponible')}
-                    className={`min-h-[34px] px-2.5 rounded-lg text-[11px] border cursor-pointer ${
+                    className={`min-h-[34px] px-2.5 rounded-full text-[11px] border inline-flex items-center gap-1.5 cursor-pointer transition ${
                       product.disponible === 'SI'
                         ? 'bg-[#0c0b0a] border-[#c8a45c]/40 text-[#efe7d6]'
                         : 'bg-amber-950/40 border-amber-500/40 text-amber-200'
                     }`}
                   >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        product.disponible === 'SI' ? 'bg-[#e2c585]' : 'bg-amber-400'
+                      }`}
+                    />
                     {product.disponible === 'SI' ? 'Disponible' : 'Agotado'}
                   </button>
 
@@ -429,13 +448,14 @@ export default function ProductsManager({ products = [], categories = [], user, 
                     type="button"
                     disabled={saving}
                     onClick={() => openInlinePrice(product)}
-                    className={`min-h-[34px] px-2.5 rounded-lg text-[11px] border cursor-pointer ${
+                    className={`min-h-[34px] px-2.5 rounded-full text-[11px] border inline-flex items-center gap-1 cursor-pointer transition ${
                       inlinePrice?.id === product.id
                         ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold'
                         : 'bg-[#0c0b0a] border-[#2c271f] text-[#b8ad98] hover:text-[#efe7d6]'
                     }`}
                   >
-                    Precio
+                    <AdminIcon name="tag" size={12} />
+                    <span>Precio</span>
                   </button>
                 </div>
 

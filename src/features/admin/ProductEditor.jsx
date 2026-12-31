@@ -25,7 +25,7 @@ const TABS = [
 
 function ToggleRow({ label, hint, checked, onChange }) {
   return (
-    <label className="flex items-center justify-between gap-3 py-2.5 px-3 rounded-xl bg-[#0c0b0a] border border-[#2c271f] cursor-pointer">
+    <label className="flex items-center justify-between gap-3 py-2.5 px-3.5 rounded-xl bg-[#0c0b0a] border border-[#2c271f] hover:border-[#3c3429] transition cursor-pointer">
       <span className="min-w-0">
         <span className="block text-sm text-[#efe7d6]">{label}</span>
         {hint && <span className="block text-[11px] text-[#8f8574]">{hint}</span>}
@@ -34,8 +34,9 @@ function ToggleRow({ label, hint, checked, onChange }) {
         type="checkbox"
         checked={checked}
         onChange={e => onChange(e.target.checked)}
-        className="w-5 h-5 accent-[#c8a45c] shrink-0"
+        className="sr-only"
       />
+      <span className="admin-switch" data-checked={checked} aria-hidden="true" />
     </label>
   )
 }
@@ -197,7 +198,7 @@ export default function ProductEditor({
               Sin guardar
             </span>
           )}
-          <h2 className="text-base sm:text-lg font-serif text-[#e2c585] truncate">
+          <h2 className="admin-heading text-base sm:text-lg text-[#e2c585] truncate">
             {isNew ? 'Nuevo arreglo' : draft.nombre || 'Editar arreglo'}
           </h2>
         </div>
@@ -250,7 +251,7 @@ export default function ProductEditor({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Formulario por pestañas */}
-        <div className="lg:col-span-8 bg-[#16130f] border border-[#2c271f] rounded-2xl p-4 sm:p-5 space-y-5">
+        <div className="admin-card lg:col-span-8 rounded-2xl p-4 sm:p-5 space-y-5">
           <div className="grid grid-cols-4 gap-1.5 bg-[#0c0b0a] p-1 rounded-xl border border-[#2c271f]">
             {TABS.map(item => (
               <button
@@ -958,7 +959,7 @@ export default function ProductEditor({
                 onSave(draft)
               }}
               disabled={saving || uploading}
-              className="min-h-[48px] px-6 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-sm font-semibold hover:bg-[#1d1810] disabled:opacity-50 cursor-pointer"
+              className="admin-btn-gold min-h-[48px] px-6 rounded-xl text-sm font-semibold cursor-pointer"
             >
               {saving ? 'Guardando…' : 'Guardar cambios'}
             </button>

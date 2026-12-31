@@ -74,7 +74,7 @@ export default function CarouselManager({ slides = [], products = [], categories
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-serif text-[#e2c585]">Carrusel de portada</h2>
+          <h2 className="admin-heading text-lg text-[#e2c585]">Carrusel de portada</h2>
           <p className="text-xs text-[#b8ad98]">La portada muestra hasta 6 tarjetas activas en este orden.</p>
         </div>
         <button
@@ -84,7 +84,7 @@ export default function CarouselManager({ slides = [], products = [], categories
             setNotice('')
             setEditing({ row: createEmptyCarouselSlide(sorted), isNew: true, originalId: '' })
           }}
-          className="min-h-[44px] px-4 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-xs font-semibold cursor-pointer"
+          className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
         >
           + Nueva tarjeta
         </button>
@@ -103,7 +103,7 @@ export default function CarouselManager({ slides = [], products = [], categories
 
       {editing && (
         <div className="rounded-2xl border border-[#c8a45c]/50 bg-[#16130f] p-4 sm:p-5 space-y-4">
-          <h3 className="font-serif text-base text-[#e2c585]">
+          <h3 className="admin-heading text-base text-[#e2c585]">
             {editing.isNew ? 'Nueva tarjeta del carrusel' : 'Editar tarjeta del carrusel'}
           </h3>
 
@@ -233,7 +233,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                 type="button"
                 disabled={saving || uploading}
                 onClick={handleSave}
-                className="min-h-[42px] px-5 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-xs font-semibold text-[#e2c585] cursor-pointer"
+                className="admin-btn-gold min-h-[42px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 {saving ? 'Guardando…' : 'Guardar'}
               </button>
@@ -279,7 +279,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                 className="w-14 h-14 rounded-xl object-contain bg-[#0c0b0a] border border-[#2c271f] shrink-0"
               />
               <div className="flex-1 min-w-0">
-                <p className="font-serif text-sm text-[#efe7d6] truncate">
+                <p className="admin-heading text-sm text-[#efe7d6] truncate">
                   {slide.orden}. {title}
                 </p>
                 <p className="text-[11px] text-[#8f8574] truncate">

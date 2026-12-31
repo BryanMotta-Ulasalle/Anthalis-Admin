@@ -37,7 +37,7 @@ export default function ProductCardPreview({ product, categoryName = '' }) {
   if (product.visible === 'NO') badges.push('Oculto')
 
   return (
-    <div className="rounded-2xl border border-[#2c271f] bg-[#0c0b0a] overflow-hidden shadow-xl">
+    <div className="admin-card rounded-2xl overflow-hidden !border-[#c8a45c]/30">
       <div
         className="px-3.5 py-2 flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase"
         style={{ background: theme.bg, color: theme.ink }}
@@ -69,7 +69,7 @@ export default function ProductCardPreview({ product, categoryName = '' }) {
 
         <div className="space-y-1.5">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-serif text-base text-[#efe7d6] leading-snug">
+            <h3 className="admin-heading text-base text-[#efe7d6] leading-snug">
               {product.nombre || 'Nombre del arreglo'}
             </h3>
             {product.talla && (

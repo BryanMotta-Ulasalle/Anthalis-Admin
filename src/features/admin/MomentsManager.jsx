@@ -76,7 +76,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-serif text-[#e2c585]">Galería de Momentos</h2>
+          <h2 className="admin-heading text-lg text-[#e2c585]">Galería de Momentos</h2>
           <p className="text-xs text-[#b8ad98]">Sube fotos reales de entregas directo desde el celular.</p>
         </div>
         <button
@@ -86,7 +86,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
             setNotice('')
             setEditing({ row: createEmptyMoment(sorted), isNew: true, originalId: '' })
           }}
-          className="min-h-[44px] px-4 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-xs font-semibold cursor-pointer"
+          className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
         >
           + Subir momento
         </button>
@@ -105,7 +105,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
 
       {editing && (
         <div className="rounded-2xl border border-[#c8a45c]/50 bg-[#16130f] p-4 sm:p-5 space-y-4">
-          <h3 className="font-serif text-base text-[#e2c585]">
+          <h3 className="admin-heading text-base text-[#e2c585]">
             {editing.isNew ? 'Nuevo momento de entrega' : 'Editar momento'}
           </h3>
 
@@ -190,7 +190,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                 type="button"
                 disabled={saving || uploading}
                 onClick={handleSave}
-                className="min-h-[42px] px-5 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-xs font-semibold text-[#e2c585] cursor-pointer"
+                className="admin-btn-gold min-h-[42px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 {saving ? 'Guardando…' : 'Guardar'}
               </button>

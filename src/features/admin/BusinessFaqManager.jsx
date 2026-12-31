@@ -171,7 +171,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[48px] px-6 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-sm font-semibold cursor-pointer"
+              className="admin-btn-gold min-h-[48px] px-6 rounded-xl text-sm font-semibold cursor-pointer"
             >
               {saving ? 'Guardando…' : 'Guardar negocio'}
             </button>
@@ -180,9 +180,9 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
       )}
 
       {subTab === 'negocio' && (
-        <section className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <section className="admin-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="space-y-0.5">
-            <h3 className="font-serif text-base text-[#e2c585]">Respaldo de seguridad</h3>
+            <h3 className="admin-heading text-base text-[#e2c585]">Respaldo de seguridad</h3>
             <p className="text-xs text-[#b8ad98]">
               Descarga una copia completa de las 9 secciones del catálogo actual en formato JSON.
             </p>
@@ -190,7 +190,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
           <button
             type="button"
             onClick={handleDownloadBackup}
-            className="min-h-[44px] px-4 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-xs font-semibold text-[#e2c585] hover:bg-[#1d1810] shrink-0 cursor-pointer"
+            className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold shrink-0 cursor-pointer"
           >
             Descargar respaldo (.json)
           </button>
@@ -221,7 +221,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[48px] px-6 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-sm font-semibold cursor-pointer"
+              className="admin-btn-gold min-h-[48px] px-6 rounded-xl text-sm font-semibold cursor-pointer"
             >
               {saving ? 'Guardando…' : 'Guardar información'}
             </button>
@@ -235,7 +235,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
             <button
               type="button"
               onClick={() => setEditingFaq({ row: createEmptyFaq(sortedFaq), isNew: true, originalId: '' })}
-              className="min-h-[44px] px-4 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-xs font-semibold cursor-pointer"
+              className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
             >
               + Nueva pregunta
             </button>
@@ -311,7 +311,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
                         setError(err.message || 'Completa pregunta y respuesta.')
                       }
                     }}
-                    className="min-h-[40px] px-5 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-xs font-semibold text-[#e2c585] cursor-pointer"
+                    className="admin-btn-gold min-h-[40px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
                   >
                     Guardar
                   </button>

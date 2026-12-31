@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import '../features/admin/admin.css'
 import AdminLogin from '../features/admin/AdminLogin.jsx'
 import AdminShell from '../features/admin/AdminShell.jsx'
 import { subscribeToAdminAuth } from '../features/admin/auth.js'

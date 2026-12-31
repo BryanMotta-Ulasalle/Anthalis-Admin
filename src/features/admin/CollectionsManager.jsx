@@ -151,7 +151,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
               originalId: '',
             })
           }}
-          className="min-h-[44px] px-4 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-xs font-semibold cursor-pointer"
+          className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
         >
           + Nueva {subTab === 'principales' ? 'categoría' : 'colección'}
         </button>
@@ -170,7 +170,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
 
       {editing && (
         <div className="rounded-2xl border border-[#c8a45c]/50 bg-[#16130f] p-4 sm:p-5 space-y-4">
-          <h3 className="font-serif text-base text-[#e2c585]">
+          <h3 className="admin-heading text-base text-[#e2c585]">
             {editing.isNew ? 'Crear' : 'Editar'} {editing.section === 'categorias_principales' ? 'categoría principal' : 'colección'}
           </h3>
 
@@ -297,7 +297,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                 type="button"
                 disabled={saving || uploading}
                 onClick={handleSave}
-                className="min-h-[42px] px-5 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-xs font-semibold text-[#e2c585] cursor-pointer"
+                className="admin-btn-gold min-h-[42px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 {saving ? 'Guardando…' : 'Guardar'}
               </button>
@@ -341,7 +341,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                 />
               )}
               <div className="flex-1 min-w-0">
-                <p className="font-serif text-sm text-[#efe7d6] truncate">
+                <p className="admin-heading text-sm text-[#efe7d6] truncate">
                   {row.orden}. {row.nombre}
                 </p>
                 <p className="text-[11px] text-[#8f8574] truncate font-mono">

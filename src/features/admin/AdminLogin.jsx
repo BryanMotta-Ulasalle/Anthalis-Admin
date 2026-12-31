@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { navigate } from '../../utils/navigation.js'
+import AdminIcon from './AdminIcons.jsx'
 import {
   friendlyAuthError,
   isFirebaseConfigured,
@@ -68,18 +69,24 @@ export default function AdminLogin({ externalError = '' }) {
   }
 
   return (
-    <main className="min-h-screen bg-[#0c0b0a] text-[#efe7d6] flex flex-col justify-center px-4 py-8">
-      <div className="w-full max-w-md mx-auto bg-[#16130f] border border-[#2c271f] rounded-2xl p-6 sm:p-7 shadow-2xl space-y-6">
-        <div className="text-center space-y-2">
-          <img
-            src="/media/logo.webp"
-            alt="Anthalis"
-            className="w-20 h-20 object-contain mx-auto mix-blend-lighten"
-          />
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#c8a45c]">Panel Administrativo</p>
-          <h1 className="text-2xl font-serif text-[#efe7d6] tracking-wide">Iniciar sesión</h1>
-          <p className="text-xs text-[#b8ad98]">
-            Administra productos, colecciones, portada y momentos en tiempo real.
+    <main className="admin-login-bg min-h-screen flex flex-col justify-center px-4 py-10">
+      <div className="admin-card w-full max-w-md mx-auto rounded-3xl p-6 sm:p-8 space-y-6">
+        <div className="text-center space-y-2.5">
+          <div className="admin-logo-halo inline-flex mx-auto">
+            <img
+              src="/media/logo.webp"
+              alt="Anthalis"
+              className="w-24 h-24 object-contain mix-blend-lighten relative"
+            />
+          </div>
+          <p className="text-[10px] uppercase tracking-[0.26em] text-[#c8a45c]">
+            Panel Administrativo
+          </p>
+          <h1 className="admin-heading text-2xl sm:text-3xl text-[#efe7d6]">
+            Bienvenido a Anthalis
+          </h1>
+          <p className="text-xs text-[#b8ad98] max-w-xs mx-auto leading-relaxed">
+            Gestiona arreglos, precios, colecciones, portada y entregas en tiempo real.
           </p>
         </div>
 
@@ -111,7 +118,7 @@ export default function AdminLogin({ externalError = '' }) {
               onChange={e => setEmail(e.target.value)}
               placeholder="admin@anthalis.pe"
               disabled={busy || !configured}
-              className="w-full min-h-[46px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3.5 text-sm text-[#efe7d6] placeholder:text-[#6f6657] focus:outline-none focus:border-[#c8a45c]"
+              className="admin-input w-full min-h-[46px] rounded-xl px-3.5 text-sm"
             />
           </label>
 
@@ -124,14 +131,14 @@ export default function AdminLogin({ externalError = '' }) {
               onChange={e => setPassword(e.target.value)}
               placeholder="••••••••"
               disabled={busy || !configured}
-              className="w-full min-h-[46px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3.5 text-sm text-[#efe7d6] placeholder:text-[#6f6657] focus:outline-none focus:border-[#c8a45c]"
+              className="admin-input w-full min-h-[46px] rounded-xl px-3.5 text-sm"
             />
           </label>
 
           <button
             type="submit"
             disabled={busy || !configured}
-            className="w-full min-h-[48px] rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-sm font-semibold tracking-wide hover:bg-[#1d1810] transition disabled:opacity-50 cursor-pointer"
+            className="admin-btn-gold w-full min-h-[48px] rounded-xl text-sm font-semibold tracking-wide cursor-pointer"
           >
             {busy ? 'Ingresando…' : 'Entrar al panel'}
           </button>
@@ -139,7 +146,9 @@ export default function AdminLogin({ externalError = '' }) {
 
         <div className="relative flex items-center justify-center">
           <div className="border-t border-[#2c271f] w-full" />
-          <span className="px-3 text-[11px] uppercase tracking-widest text-[#b8ad98] bg-[#16130f]">o</span>
+          <span className="px-3 text-[10px] uppercase tracking-[0.2em] text-[#8f8574] bg-[#16130f]">
+            o continúa con
+          </span>
           <div className="border-t border-[#2c271f] w-full" />
         </div>
 
@@ -147,12 +156,13 @@ export default function AdminLogin({ externalError = '' }) {
           type="button"
           onClick={handleGoogle}
           disabled={busy || !configured}
-          className="w-full min-h-[46px] rounded-xl bg-[#efe7d6] text-[#2b241c] text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-[#e5dcc9] transition disabled:opacity-50 cursor-pointer"
+          className="w-full min-h-[46px] rounded-xl bg-[#efe7d6] text-[#2b241c] text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-[#e5dcc9] transition disabled:opacity-50 cursor-pointer shadow-sm"
         >
+          <AdminIcon name="google" size={18} />
           <span>Continuar con Google</span>
         </button>
 
-        <div className="flex items-center justify-between pt-1 text-xs">
+        <div className="flex items-center justify-between pt-1 text-xs border-t border-[#2c271f]/70">
           <button
             type="button"
             onClick={handleReset}
@@ -167,9 +177,10 @@ export default function AdminLogin({ externalError = '' }) {
               e.preventDefault()
               navigate('/')
             }}
-            className="text-[#b8ad98] hover:text-[#efe7d6] py-2"
+            className="text-[#b8ad98] hover:text-[#efe7d6] py-2 inline-flex items-center gap-1.5"
           >
-            ← Volver a la tienda
+            <span>Volver a la tienda</span>
+            <AdminIcon name="external" size={13} />
           </a>
         </div>
       </div>
