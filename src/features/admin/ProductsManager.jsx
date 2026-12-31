@@ -282,7 +282,7 @@ export default function ProductsManager({ products = [], mainCategories = [], ca
             onChange={e => setCategory(e.target.value)}
             className="admin-input min-h-[42px] rounded-full px-3.5 text-xs lg:w-48 lg:shrink-0"
           >
-            <option value="todos">Todas las categorías</option>
+            <option value="todos">Todas las subcategorías</option>
             {categoryGroups.map(group => (
               <optgroup key={group.collection.id} label={group.collection.nombre}>
                 {group.categories.map(cat => (

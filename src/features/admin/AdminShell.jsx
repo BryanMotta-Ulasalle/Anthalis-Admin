@@ -17,7 +17,7 @@ import ProductsManager from './ProductsManager.jsx'
 
 const ADMIN_TABS = [
   { id: 'productos', label: 'Productos', short: 'Productos', subtitle: 'Arreglos, precios, ofertas y extras' },
-  { id: 'colecciones', label: 'Colecciones', short: 'Colecciones', subtitle: 'Colecciones y sus categorías' },
+  { id: 'colecciones', label: 'Categorías', short: 'Categorías', subtitle: 'Categorías y sus subcategorías' },
   { id: 'carrusel', label: 'Carrusel', short: 'Carrusel', subtitle: 'Destacados de la portada' },
   { id: 'momentos', label: 'Momentos', short: 'Momentos', subtitle: 'Galería de entregas reales' },
   { id: 'portada', label: 'Portada', short: 'Portada', subtitle: 'Textos del hero e historia' },

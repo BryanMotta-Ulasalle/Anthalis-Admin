@@ -49,7 +49,7 @@ export function updateKeyValueRows(rows = [], key, value) {
 
 export function createEmptyMainCategory(existingRows = []) {
   return {
-    id: generateUniqueId('coleccion', existingRows, 'coleccion'),
+    id: generateUniqueId('categoria', existingRows, 'categoria'),
     nombre: '',
     imagen: '',
     activo: 'SI',
@@ -60,7 +60,7 @@ export function createEmptyMainCategory(existingRows = []) {
 
 export function createEmptySubcategory(existingRows = [], parentId = 'colecciones') {
   return {
-    id: generateUniqueId('categoria', existingRows, 'categoria'),
+    id: generateUniqueId('subcategoria', existingRows, 'subcategoria'),
     nombre: '',
     descripcion: '',
     categoria_padre: parentId || 'colecciones',
@@ -102,7 +102,7 @@ export function groupCategoriesByCollection(mainCategories = [], categories = []
 
   if (byParent.has('otras')) {
     groups.push({
-      collection: { id: 'otras', nombre: 'Otras categorías' },
+      collection: { id: 'otras', nombre: 'Otras subcategorías' },
       categories: byParent.get('otras'),
     })
   }

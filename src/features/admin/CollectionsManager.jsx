@@ -122,7 +122,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
       const isCol = editing.section === 'categorias_principales'
       const source = isCol ? sortedMain : sortedSubs
       const next = upsertOrderedRow(editing.section, source, editing.row, editing.isNew ? '' : editing.originalId)
-      const label = isCol ? 'Colección' : 'Categoría'
+      const label = isCol ? 'Categoría' : 'Subcategoría'
       const ok = await persist(
         editing.section,
         next,
@@ -138,7 +138,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
     try {
       const isCol = activeSection === 'categorias_principales'
       const next = deleteOrderedRow(activeSection, activeRows, row.id)
-      const ok = await persist(activeSection, next, isCol ? 'Colección eliminada.' : 'Categoría eliminada.')
+      const ok = await persist(activeSection, next, isCol ? 'Categoría eliminada.' : 'Subcategoría eliminada.')
       if (ok) setEditing(null)
     } catch (err) {
       setError(err.message || 'No se pudo eliminar.')
@@ -178,7 +178,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                 : 'text-[#b8ad98] hover:text-[#efe7d6]'
             }`}
           >
-            Colecciones ({sortedMain.length})
+            Categorías ({sortedMain.length})
           </button>
           <button
             type="button"
@@ -192,7 +192,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                 : 'text-[#b8ad98] hover:text-[#efe7d6]'
             }`}
           >
-            Categorías ({sortedSubs.length})
+            Subcategorías ({sortedSubs.length})
           </button>
         </div>
 
@@ -202,7 +202,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
           className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
         >
           <AdminIcon name="plus" size={16} />
-          <span>Nueva {subTab === 'colecciones' ? 'colección' : 'categoría'}</span>
+          <span>Nueva {subTab === 'colecciones' ? 'categoría' : 'subcategoría'}</span>
         </button>
       </div>
 
@@ -254,7 +254,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
       {editing && (
         <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 sm:p-5 space-y-4">
           <h3 className="admin-heading text-base text-[#e2c585]">
-            {editing.isNew ? 'Crear' : 'Editar'} {editing.section === 'categorias_principales' ? 'colección' : 'categoría'}
+            {editing.isNew ? 'Crear' : 'Editar'} {editing.section === 'categorias_principales' ? 'categoría' : 'subcategoría'}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -294,7 +294,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
           {editing.section === 'categorias' && (
             <>
               <label className="block space-y-1">
-                <span className="text-xs text-[#b8ad98]">Colección a la que pertenece *</span>
+                <span className="text-xs text-[#b8ad98]">Categoría a la que pertenece *</span>
                 <select
                   value={editing.row.categoria_padre || sortedMain[0]?.id || 'colecciones'}
                   onChange={e =>
@@ -465,11 +465,11 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                         }}
                         className="px-2.5 py-0.5 rounded-full text-[11px] bg-[#0c0b0a] border border-[#2c271f] text-[#e2c585] hover:border-[#c8a45c]/60 cursor-pointer transition admin-num"
                       >
-                        {countInCollection} {countInCollection === 1 ? 'categoría' : 'categorías'} →
+                        {countInCollection} {countInCollection === 1 ? 'subcategoría' : 'subcategorías'} →
                       </button>
                     ) : (
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] bg-[#0c0b0a] border border-[#2c271f] text-[#b8ad98]">
-                        Colección: <strong className="text-[#e2c585] font-medium">{parentName}</strong>
+                        Categoría: <strong className="text-[#e2c585] font-medium">{parentName}</strong>
                       </span>
                     )}
                     <span className="text-[10px] text-[#8f8574] truncate font-mono">{row.id}</span>
@@ -538,7 +538,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
           <div className="admin-card rounded-2xl p-8 text-center space-y-3">
             <p className="text-sm text-[#b8ad98]">
               {subTab === 'categorias' && collectionFilter !== 'todas'
-                ? `Aún no hay categorías dentro de «${collectionNameById.get(collectionFilter) || collectionFilter}».`
+                ? `Aún no hay subcategorías dentro de «${collectionNameById.get(collectionFilter) || collectionFilter}».`
                 : 'No hay elementos registrados todavía.'}
             </p>
             {subTab === 'categorias' && collectionFilter !== 'todas' && (
@@ -548,7 +548,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                 className="admin-btn-gold min-h-[40px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
               >
                 <AdminIcon name="plus" size={15} />
-                <span>Crear categoría aquí</span>
+                <span>Crear subcategoría aquí</span>
               </button>
             )}
           </div>

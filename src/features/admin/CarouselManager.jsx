@@ -134,7 +134,7 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
             </label>
 
             <label className="block space-y-1">
-              <span className="text-xs text-[#b8ad98]">O vincular a una categoría</span>
+              <span className="text-xs text-[#b8ad98]">O vincular a una subcategoría</span>
               <select
                 value={editing.row.subcategoria_id || ''}
                 onChange={e =>
@@ -166,7 +166,7 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
                 type="text"
                 value={editing.row.titulo || ''}
                 onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, titulo: e.target.value } }))}
-                placeholder="Si se deja vacío hereda del producto/categoría"
+                placeholder="Si se deja vacío hereda del producto/subcategoría"
                 className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
               />
             </label>
@@ -297,7 +297,7 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
                     </p>
                   </div>
                   <p className="text-[11px] text-[#8f8574] truncate mt-0.5">
-                    {slide.producto_id ? `Producto: ${slide.producto_id}` : slide.subcategoria_id ? `Categoría: ${linkedCat?.nombre || slide.subcategoria_id}` : 'Personalizada'}
+                    {slide.producto_id ? `Producto: ${slide.producto_id}` : slide.subcategoria_id ? `Subcategoría: ${linkedCat?.nombre || slide.subcategoria_id}` : 'Personalizada'}
                   </p>
                 </div>
               </div>

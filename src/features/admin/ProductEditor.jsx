@@ -394,7 +394,7 @@ export default function ProductEditor({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <label className="block space-y-1">
-                  <span className="text-xs text-[#b8ad98]">Categoría principal *</span>
+                  <span className="text-xs text-[#b8ad98]">Subcategoría principal *</span>
                   <select
                     value={draft.categoria}
                     onChange={e => setField('categoria', e.target.value)}
@@ -446,7 +446,7 @@ export default function ProductEditor({
               <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a]/70 p-3.5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-medium text-[#e2c585]">
-                    También mostrar en otras categorías (opcional)
+                    También mostrar en otras subcategorías (opcional)
                   </span>
                   {selectedSubs.size > 0 && (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#c8a45c]/20 text-[#e2c585] admin-num">
@@ -455,7 +455,7 @@ export default function ProductEditor({
                   )}
                 </div>
                 <p className="text-[11px] text-[#8f8574] leading-relaxed">
-                  Opcional: si este arreglo también encaja en otras categorías (por ejemplo, ocasiones, eventos o tipos de arreglo) además de su categoría principal, toca los botones para incluirlo allí.
+                  Opcional: si este arreglo también encaja en otras subcategorías (por ejemplo, ocasiones, eventos o tipos de arreglo) además de su subcategoría principal, toca los botones para incluirlo allí.
                 </p>
                 <div className="space-y-3 pt-0.5">
                   {additionalCategoryGroups.map(group => (

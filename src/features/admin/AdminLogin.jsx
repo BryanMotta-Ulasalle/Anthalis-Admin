@@ -88,7 +88,7 @@ export default function AdminLogin({ externalError = '' }) {
             Bienvenido a Anthalis
           </h1>
           <p className="text-xs text-[#b8ad98] max-w-xs mx-auto leading-relaxed">
-            Gestiona arreglos, precios, colecciones, portada y entregas en tiempo real.
+            Gestiona arreglos, precios, categorías, portada y entregas en tiempo real.
           </p>
         </div>
 

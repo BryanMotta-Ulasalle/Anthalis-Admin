@@ -43,7 +43,7 @@ export default function ProductCardPreview({ product, categoryName = '', compact
           className="px-3.5 py-2 flex items-center justify-between text-[10px] font-semibold tracking-[0.14em] uppercase"
           style={{ background: theme.bg, color: theme.ink }}
         >
-          <span>{categoryName || product.categoria || 'Categoría'}</span>
+          <span>{categoryName || product.categoria || 'Subcategoría'}</span>
           <span>Vista previa</span>
         </div>
 
@@ -110,7 +110,7 @@ export default function ProductCardPreview({ product, categoryName = '', compact
         className="px-4 py-2.5 flex items-center justify-between text-[11px] font-semibold tracking-[0.14em] uppercase"
         style={{ background: theme.bg, color: theme.ink }}
       >
-        <span>{categoryName || product.categoria || 'Categoría'}</span>
+        <span>{categoryName || product.categoria || 'Subcategoría'}</span>
         <span>Vista previa</span>
       </div>
 
