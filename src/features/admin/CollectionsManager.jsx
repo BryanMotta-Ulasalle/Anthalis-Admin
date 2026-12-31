@@ -162,6 +162,147 @@ export default function CollectionsManager({ mainCategories = [], categories = [
     })
   }
 
+  function renderEditorForm() {
+    if (!editing) return null
+    return (
+      <div className="admin-card rounded-2xl !border-[#c8a45c]/60 p-4 sm:p-5 space-y-4">
+        <h3 className="admin-heading text-base text-[#e2c585]">
+          {editing.isNew ? 'Crear' : 'Editar'} {editing.section === 'categorias_principales' ? 'categoría' : 'subcategoría'}
+        </h3>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="block space-y-1">
+            <span className="text-xs text-[#b8ad98]">Nombre *</span>
+            <input
+              type="text"
+              value={editing.row.nombre}
+              onChange={e => {
+                const nombre = e.target.value
+                setEditing(prev => ({
+                  ...prev,
+                  row: {
+                    ...prev.row,
+                    nombre,
+                    id: prev.isNew ? slugifyId(nombre) || prev.row.id : prev.row.id,
+                  },
+                }))
+              }}
+              className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-xs text-[#b8ad98]">Identificador (slug)</span>
+            <input
+              type="text"
+              value={editing.row.id}
+              onChange={e =>
+                setEditing(prev => ({ ...prev, row: { ...prev.row, id: slugifyId(e.target.value) } }))
+              }
+              className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] font-mono"
+            />
+          </label>
+        </div>
+
+        {editing.section === 'categorias' && (
+          <>
+            <label className="block space-y-1">
+              <span className="text-xs text-[#b8ad98]">Categoría a la que pertenece *</span>
+              <select
+                value={editing.row.categoria_padre || sortedMain[0]?.id || 'colecciones'}
+                onChange={e =>
+                  setEditing(prev => ({ ...prev, row: { ...prev.row, categoria_padre: e.target.value } }))
+                }
+                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
+              >
+                {sortedMain.map(mc => (
+                  <option key={mc.id} value={mc.id}>
+                    {mc.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block space-y-1">
+              <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
+                <span>Descripción (opcional)</span>
+                <span className="tabular-nums text-[11px] text-[#8f8574]">
+                  {String(editing.row.descripcion || '').length} / 300
+                </span>
+              </div>
+              <textarea
+                rows={2}
+                maxLength={300}
+                value={editing.row.descripcion || ''}
+                onChange={e =>
+                  setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))
+                }
+                className="admin-input w-full rounded-xl p-3 text-sm"
+              />
+            </label>
+          </>
+        )}
+
+        <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a] p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-[#e2c585]">Imagen de portada (opcional)</span>
+            <label className="min-h-[38px] px-3 rounded-xl border border-[#c8a45c] text-xs text-[#e2c585] inline-flex items-center cursor-pointer">
+              {uploading ? 'Subiendo…' : 'Subir foto'}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                onChange={handleUpload}
+                disabled={uploading}
+                className="hidden"
+              />
+            </label>
+          </div>
+          <label className="inline-flex items-center gap-2 text-[11px] text-[#b8ad98] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={squareCrop}
+              onChange={e => setSquareCrop(e.target.checked)}
+              className="w-4 h-4 accent-[#c8a45c]"
+            />
+            <span>Recorte cuadrado 1:1</span>
+          </label>
+          <input
+            type="text"
+            value={editing.row.imagen || ''}
+            onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: e.target.value } }))}
+            placeholder="Clave local o URL de Cloudinary"
+            className="w-full min-h-[40px] rounded-xl bg-[#16130f] border border-[#2c271f] px-3 text-xs text-[#efe7d6]"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+          {!editing.isNew ? (
+            <ConfirmDeleteButton disabled={saving} onConfirm={() => handleDelete(editing.row)} />
+          ) : (
+            <span />
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setEditing(null)}
+              className="min-h-[42px] px-4 rounded-xl border border-[#2c271f] text-xs text-[#b8ad98] cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={saving || uploading}
+              onClick={handleSave}
+              className="admin-btn-gold min-h-[42px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              {saving ? 'Guardando…' : 'Guardar'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -251,143 +392,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
         </div>
       )}
 
-      {editing && (
-        <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 sm:p-5 space-y-4">
-          <h3 className="admin-heading text-base text-[#e2c585]">
-            {editing.isNew ? 'Crear' : 'Editar'} {editing.section === 'categorias_principales' ? 'categoría' : 'subcategoría'}
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="block space-y-1">
-              <span className="text-xs text-[#b8ad98]">Nombre *</span>
-              <input
-                type="text"
-                value={editing.row.nombre}
-                onChange={e => {
-                  const nombre = e.target.value
-                  setEditing(prev => ({
-                    ...prev,
-                    row: {
-                      ...prev.row,
-                      nombre,
-                      id: prev.isNew ? slugifyId(nombre) || prev.row.id : prev.row.id,
-                    },
-                  }))
-                }}
-                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
-              />
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-xs text-[#b8ad98]">Identificador (slug)</span>
-              <input
-                type="text"
-                value={editing.row.id}
-                onChange={e =>
-                  setEditing(prev => ({ ...prev, row: { ...prev.row, id: slugifyId(e.target.value) } }))
-                }
-                className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] font-mono"
-              />
-            </label>
-          </div>
-
-          {editing.section === 'categorias' && (
-            <>
-              <label className="block space-y-1">
-                <span className="text-xs text-[#b8ad98]">Categoría a la que pertenece *</span>
-                <select
-                  value={editing.row.categoria_padre || sortedMain[0]?.id || 'colecciones'}
-                  onChange={e =>
-                    setEditing(prev => ({ ...prev, row: { ...prev.row, categoria_padre: e.target.value } }))
-                  }
-                  className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
-                >
-                  {sortedMain.map(mc => (
-                    <option key={mc.id} value={mc.id}>
-                      {mc.nombre}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block space-y-1">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
-                  <span>Descripción (opcional)</span>
-                  <span className="tabular-nums text-[11px] text-[#8f8574]">
-                    {String(editing.row.descripcion || '').length} / 300
-                  </span>
-                </div>
-                <textarea
-                  rows={2}
-                  maxLength={300}
-                  value={editing.row.descripcion || ''}
-                  onChange={e =>
-                    setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))
-                  }
-                  className="admin-input w-full rounded-xl p-3 text-sm"
-                />
-              </label>
-            </>
-          )}
-
-          <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a] p-3 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-[#e2c585]">Imagen de portada (opcional)</span>
-              <label className="min-h-[38px] px-3 rounded-xl border border-[#c8a45c] text-xs text-[#e2c585] inline-flex items-center cursor-pointer">
-                {uploading ? 'Subiendo…' : 'Subir foto'}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
-                  onChange={handleUpload}
-                  disabled={uploading}
-                  className="hidden"
-                />
-              </label>
-            </div>
-            <label className="inline-flex items-center gap-2 text-[11px] text-[#b8ad98] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={squareCrop}
-                onChange={e => setSquareCrop(e.target.checked)}
-                className="w-4 h-4 accent-[#c8a45c]"
-              />
-              <span>Recorte cuadrado 1:1</span>
-            </label>
-            <input
-              type="text"
-              value={editing.row.imagen || ''}
-              onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: e.target.value } }))}
-              placeholder="Clave local o URL de Cloudinary"
-              className="w-full min-h-[40px] rounded-xl bg-[#16130f] border border-[#2c271f] px-3 text-xs text-[#efe7d6]"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-            {!editing.isNew ? (
-              <ConfirmDeleteButton disabled={saving} onConfirm={() => handleDelete(editing.row)} />
-            ) : (
-              <span />
-            )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setEditing(null)}
-                className="min-h-[42px] px-4 rounded-xl border border-[#2c271f] text-xs text-[#b8ad98] cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={saving || uploading}
-                onClick={handleSave}
-                className="admin-btn-gold min-h-[42px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
-              >
-                {saving ? 'Guardando…' : 'Guardar'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {editing?.isNew && renderEditorForm()}
 
       <div className="space-y-2.5">
         {displayRows.map((row, index) => {
@@ -397,33 +402,34 @@ export default function CollectionsManager({ mainCategories = [], categories = [
           const parentName = !isCollectionRow
             ? collectionNameById.get(row.categoria_padre || 'colecciones') || row.categoria_padre || 'Colecciones'
             : ''
+          const isEditingThis = Boolean(editing && !editing.isNew && editing.originalId === row.id)
           return (
-            <div
-              key={row.id}
-              draggable={!saving}
-              onDragStart={() => setDragIndex(index)}
-              onDragOver={e => e.preventDefault()}
-              onDrop={async () => {
-                if (dragIndex === null || dragIndex === index) return
-                const fromRow = displayRows[dragIndex]
-                const toRow = displayRows[index]
-                setDragIndex(null)
-                if (!fromRow || !toRow) return
-                const fromIdx = activeRows.findIndex(item => item.id === fromRow.id)
-                const toIdx = activeRows.findIndex(item => item.id === toRow.id)
-                if (fromIdx < 0 || toIdx < 0) return
-                const next = reorderItem(activeRows, fromIdx, toIdx)
-                await persist(activeSection, next, 'Orden actualizado.')
-              }}
-              onDragEnd={() => setDragIndex(null)}
-              className={`admin-card admin-card-interactive rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${
-                dragIndex === index
-                  ? '!border-[#c8a45c] opacity-75'
-                  : editing?.row?.id === row.id
-                    ? '!border-[#c8a45c]'
-                    : ''
-              }`}
-            >
+            <div key={row.id} className="space-y-2">
+              <div
+                draggable={!saving}
+                onDragStart={() => setDragIndex(index)}
+                onDragOver={e => e.preventDefault()}
+                onDrop={async () => {
+                  if (dragIndex === null || dragIndex === index) return
+                  const fromRow = displayRows[dragIndex]
+                  const toRow = displayRows[index]
+                  setDragIndex(null)
+                  if (!fromRow || !toRow) return
+                  const fromIdx = activeRows.findIndex(item => item.id === fromRow.id)
+                  const toIdx = activeRows.findIndex(item => item.id === toRow.id)
+                  if (fromIdx < 0 || toIdx < 0) return
+                  const next = reorderItem(activeRows, fromIdx, toIdx)
+                  await persist(activeSection, next, 'Orden actualizado.')
+                }}
+                onDragEnd={() => setDragIndex(null)}
+                className={`admin-card admin-card-interactive rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${
+                  dragIndex === index
+                    ? '!border-[#c8a45c] opacity-75'
+                    : isEditingThis
+                      ? '!border-[#c8a45c]'
+                      : ''
+                }`}
+              >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <span
                   aria-hidden="true"
@@ -521,15 +527,25 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                     onClick={() => {
                       setError('')
                       setNotice('')
-                      setEditing({ section: activeSection, row, isNew: false, originalId: row.id })
+                      if (isEditingThis) {
+                        setEditing(null)
+                      } else {
+                        setEditing({ section: activeSection, row, isNew: false, originalId: row.id })
+                      }
                     }}
-                    className="min-h-[34px] px-3.5 rounded-full border border-[#c8a45c]/60 bg-[#16130f] text-xs font-semibold text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585] inline-flex items-center gap-1.5 cursor-pointer transition"
+                    className={`min-h-[34px] px-3.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${
+                      isEditingThis
+                        ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6]'
+                        : 'border-[#c8a45c]/60 bg-[#16130f] text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585]'
+                    }`}
                   >
-                    <AdminIcon name="edit" size={13} />
-                    <span>Editar</span>
+                    {!isEditingThis && <AdminIcon name="edit" size={13} />}
+                    <span>{isEditingThis ? 'Cerrar' : 'Editar'}</span>
                   </button>
                 </div>
               </div>
+              </div>
+              {isEditingThis && renderEditorForm()}
             </div>
           )
         })}

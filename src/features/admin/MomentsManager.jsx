@@ -73,6 +73,108 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
     }
   }
 
+  function renderEditorForm() {
+    if (!editing) return null
+    return (
+      <div className="admin-card rounded-2xl !border-[#c8a45c]/60 p-4 sm:p-5 space-y-4">
+        <h3 className="admin-heading text-base text-[#e2c585]">
+          {editing.isNew ? 'Nuevo momento de entrega' : 'Editar momento'}
+        </h3>
+
+        <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a] p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="block text-xs text-[#e2c585]">Fotografía *</span>
+              <span className="block text-[10px] text-[#8f8574]">WebP automático · Recorte 1:1</span>
+            </div>
+            <label className="min-h-[40px] px-4 rounded-xl border border-[#c8a45c] bg-[#16130f] text-xs font-semibold text-[#e2c585] inline-flex items-center cursor-pointer hover:bg-[#1f1911]">
+              {uploading ? 'Subiendo foto…' : 'Elegir o tomar foto'}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                onChange={handleUpload}
+                disabled={uploading}
+                className="hidden"
+              />
+            </label>
+          </div>
+          <label className="inline-flex items-center gap-2 text-[11px] text-[#b8ad98] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={squareCrop}
+              onChange={e => setSquareCrop(e.target.checked)}
+              className="w-4 h-4 accent-[#c8a45c]"
+            />
+            <span>Recorte cuadrado 1:1</span>
+          </label>
+          {editing.row.imagen && (
+            <img
+              src={imageFor(editing.row.imagen)}
+              alt="Vista previa"
+              className="w-36 h-36 rounded-xl object-cover border border-[#2c271f]"
+            />
+          )}
+          <input
+            type="text"
+            value={editing.row.imagen}
+            onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: e.target.value } }))}
+            placeholder="Clave local (ej. momento-01) o URL de Cloudinary"
+            className="w-full min-h-[40px] rounded-xl bg-[#16130f] border border-[#2c271f] px-3 text-xs text-[#efe7d6]"
+          />
+        </div>
+
+        <label className="block space-y-1">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
+            <span>Descripción de la entrega *</span>
+            <span className="tabular-nums text-[11px] text-[#8f8574]">
+              {String(editing.row.descripcion || '').length} / 300
+            </span>
+          </div>
+          <textarea
+            rows={2}
+            maxLength={300}
+            value={editing.row.descripcion}
+            onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))}
+            placeholder="Ej. Ramo de rosas rojas entregado por aniversario."
+            className="admin-input w-full rounded-xl p-3 text-sm"
+          />
+        </label>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+          {!editing.isNew ? (
+            <ConfirmDeleteButton
+              disabled={saving}
+              onConfirm={async () => {
+                const next = deleteOrderedRow('momentos', sorted, editing.row.id)
+                const ok = await persist(next, 'Momento eliminado.')
+                if (ok) setEditing(null)
+              }}
+            />
+          ) : (
+            <span />
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setEditing(null)}
+              className="min-h-[42px] px-4 rounded-xl border border-[#2c271f] text-xs text-[#b8ad98] cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={saving || uploading}
+              onClick={handleSave}
+              className="admin-btn-gold min-h-[42px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              {saving ? 'Guardando…' : 'Guardar'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -105,123 +207,35 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
         </div>
       )}
 
-      {editing && (
-        <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 sm:p-5 space-y-4">
-          <h3 className="admin-heading text-base text-[#e2c585]">
-            {editing.isNew ? 'Nuevo momento de entrega' : 'Editar momento'}
-          </h3>
-
-          <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a] p-3.5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="block text-xs text-[#e2c585]">Fotografía *</span>
-                <span className="block text-[10px] text-[#8f8574]">WebP automático · Recorte 1:1</span>
-              </div>
-              <label className="min-h-[40px] px-4 rounded-xl border border-[#c8a45c] bg-[#16130f] text-xs font-semibold text-[#e2c585] inline-flex items-center cursor-pointer hover:bg-[#1f1911]">
-                {uploading ? 'Subiendo foto…' : 'Elegir o tomar foto'}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
-                  onChange={handleUpload}
-                  disabled={uploading}
-                  className="hidden"
-                />
-              </label>
-            </div>
-            <label className="inline-flex items-center gap-2 text-[11px] text-[#b8ad98] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={squareCrop}
-                onChange={e => setSquareCrop(e.target.checked)}
-                className="w-4 h-4 accent-[#c8a45c]"
-              />
-              <span>Recorte cuadrado 1:1</span>
-            </label>
-            {editing.row.imagen && (
-              <img
-                src={imageFor(editing.row.imagen)}
-                alt="Vista previa"
-                className="w-36 h-36 rounded-xl object-cover border border-[#2c271f]"
-              />
-            )}
-            <input
-              type="text"
-              value={editing.row.imagen}
-              onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: e.target.value } }))}
-              placeholder="Clave local (ej. momento-01) o URL de Cloudinary"
-              className="w-full min-h-[40px] rounded-xl bg-[#16130f] border border-[#2c271f] px-3 text-xs text-[#efe7d6]"
-            />
-          </div>
-
-          <label className="block space-y-1">
-            <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
-              <span>Descripción de la entrega *</span>
-              <span className="tabular-nums text-[11px] text-[#8f8574]">
-                {String(editing.row.descripcion || '').length} / 300
-              </span>
-            </div>
-            <textarea
-              rows={2}
-              maxLength={300}
-              value={editing.row.descripcion}
-              onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))}
-              placeholder="Ej. Ramo de rosas rojas entregado por aniversario."
-              className="admin-input w-full rounded-xl p-3 text-sm"
-            />
-          </label>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-            {!editing.isNew ? (
-              <ConfirmDeleteButton
-                disabled={saving}
-                onConfirm={async () => {
-                  const next = deleteOrderedRow('momentos', sorted, editing.row.id)
-                  const ok = await persist(next, 'Momento eliminado.')
-                  if (ok) setEditing(null)
-                }}
-              />
-            ) : (
-              <span />
-            )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setEditing(null)}
-                className="min-h-[42px] px-4 rounded-xl border border-[#2c271f] text-xs text-[#b8ad98] cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={saving || uploading}
-                onClick={handleSave}
-                className="admin-btn-gold min-h-[42px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
-              >
-                {saving ? 'Guardando…' : 'Guardar'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {editing?.isNew && renderEditorForm()}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {sorted.map((item, index) => (
-          <article
-            key={item.id}
-            draggable={!saving}
-            onDragStart={() => setDragIndex(index)}
-            onDragOver={e => e.preventDefault()}
-            onDrop={async () => {
-              if (dragIndex === null || dragIndex === index) return
-              const next = reorderItem(sorted, dragIndex, index)
-              setDragIndex(null)
-              await persist(next, 'Orden actualizado.')
-            }}
-            onDragEnd={() => setDragIndex(null)}
-            className={`admin-card admin-card-interactive rounded-2xl p-4 space-y-3 ${
-              dragIndex === index ? '!border-[#c8a45c] opacity-75' : ''
-            }`}
-          >
+        {sorted.map((item, index) => {
+          const isEditingThis = Boolean(editing && !editing.isNew && editing.originalId === item.id)
+          return (
+            <div
+              key={item.id}
+              className={isEditingThis ? 'space-y-2 sm:col-span-2' : 'space-y-2'}
+            >
+              <article
+                draggable={!saving}
+                onDragStart={() => setDragIndex(index)}
+                onDragOver={e => e.preventDefault()}
+                onDrop={async () => {
+                  if (dragIndex === null || dragIndex === index) return
+                  const next = reorderItem(sorted, dragIndex, index)
+                  setDragIndex(null)
+                  await persist(next, 'Orden actualizado.')
+                }}
+                onDragEnd={() => setDragIndex(null)}
+                className={`admin-card admin-card-interactive rounded-2xl p-4 space-y-3 ${
+                  dragIndex === index
+                    ? '!border-[#c8a45c] opacity-75'
+                    : isEditingThis
+                      ? '!border-[#c8a45c]'
+                      : ''
+                }`}
+              >
             <div className="flex items-start gap-3.5">
               <span
                 aria-hidden="true"
@@ -307,17 +321,28 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                   onClick={() => {
                     setError('')
                     setNotice('')
-                    setEditing({ row: item, isNew: false, originalId: item.id })
+                    if (isEditingThis) {
+                      setEditing(null)
+                    } else {
+                      setEditing({ row: item, isNew: false, originalId: item.id })
+                    }
                   }}
-                  className="min-h-[34px] px-3.5 rounded-full border border-[#c8a45c]/60 bg-[#16130f] text-xs font-semibold text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585] inline-flex items-center gap-1.5 cursor-pointer transition"
+                  className={`min-h-[34px] px-3.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${
+                    isEditingThis
+                      ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6]'
+                      : 'border-[#c8a45c]/60 bg-[#16130f] text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585]'
+                  }`}
                 >
-                  <AdminIcon name="edit" size={13} />
-                  <span>Editar</span>
+                  {!isEditingThis && <AdminIcon name="edit" size={13} />}
+                  <span>{isEditingThis ? 'Cerrar' : 'Editar'}</span>
                 </button>
               </div>
             </div>
-          </article>
-        ))}
+              </article>
+              {isEditingThis && renderEditorForm()}
+            </div>
+          )
+        })}
       </div>
     </div>
   )

@@ -74,6 +74,88 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
     }
   }
 
+  function renderFaqEditor() {
+    if (!editingFaq) return null
+    return (
+      <div className="admin-card rounded-2xl !border-[#c8a45c]/60 p-4 space-y-3">
+        <label className="block space-y-1">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
+            <span>Pregunta *</span>
+            <span className="tabular-nums text-[11px] text-[#8f8574]">
+              {String(editingFaq.row.pregunta || '').length} / 140
+            </span>
+          </div>
+          <input
+            type="text"
+            maxLength={140}
+            value={editingFaq.row.pregunta}
+            onChange={e =>
+              setEditingFaq(prev => ({ ...prev, row: { ...prev.row, pregunta: e.target.value } }))
+            }
+            className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
+          />
+        </label>
+
+        <label className="block space-y-1">
+          <span className="text-xs text-[#b8ad98]">Respuesta *</span>
+          <textarea
+            rows={3}
+            value={editingFaq.row.respuesta}
+            onChange={e =>
+              setEditingFaq(prev => ({ ...prev, row: { ...prev.row, respuesta: e.target.value } }))
+            }
+            className="admin-input w-full rounded-xl p-3 text-sm"
+          />
+        </label>
+
+        <div className="flex justify-between gap-2 pt-1">
+          {!editingFaq.isNew ? (
+            <ConfirmDeleteButton
+              disabled={saving}
+              onConfirm={async () => {
+                const next = deleteOrderedRow('preguntas', sortedFaq, editingFaq.row.id)
+                const ok = await persist('preguntas', next, 'Pregunta eliminada.')
+                if (ok) setEditingFaq(null)
+              }}
+            />
+          ) : (
+            <span />
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setEditingFaq(null)}
+              className="min-h-[40px] px-4 rounded-xl border border-[#2c271f] text-xs text-[#b8ad98] cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={async () => {
+                try {
+                  const next = upsertOrderedRow(
+                    'preguntas',
+                    sortedFaq,
+                    editingFaq.row,
+                    editingFaq.isNew ? '' : editingFaq.originalId,
+                  )
+                  const ok = await persist('preguntas', next, 'Pregunta guardada.')
+                  if (ok) setEditingFaq(null)
+                } catch (err) {
+                  setError(err.message || 'Completa pregunta y respuesta.')
+                }
+              }}
+              className="admin-btn-gold min-h-[40px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Guardar
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-3 sm:inline-flex gap-1 bg-[#16130f] border border-[#2c271f] p-1 rounded-full w-full sm:w-auto">
@@ -204,88 +286,14 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
             </button>
           </div>
 
-          {editingFaq && (
-            <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 space-y-3">
-              <label className="block space-y-1">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
-                  <span>Pregunta *</span>
-                  <span className="tabular-nums text-[11px] text-[#8f8574]">
-                    {String(editingFaq.row.pregunta || '').length} / 140
-                  </span>
-                </div>
-                <input
-                  type="text"
-                  maxLength={140}
-                  value={editingFaq.row.pregunta}
-                  onChange={e =>
-                    setEditingFaq(prev => ({ ...prev, row: { ...prev.row, pregunta: e.target.value } }))
-                  }
-                  className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
-                />
-              </label>
-
-              <label className="block space-y-1">
-                <span className="text-xs text-[#b8ad98]">Respuesta *</span>
-                <textarea
-                  rows={3}
-                  value={editingFaq.row.respuesta}
-                  onChange={e =>
-                    setEditingFaq(prev => ({ ...prev, row: { ...prev.row, respuesta: e.target.value } }))
-                  }
-                  className="admin-input w-full rounded-xl p-3 text-sm"
-                />
-              </label>
-
-              <div className="flex justify-between gap-2 pt-1">
-                {!editingFaq.isNew ? (
-                  <ConfirmDeleteButton
-                    disabled={saving}
-                    onConfirm={async () => {
-                      const next = deleteOrderedRow('preguntas', sortedFaq, editingFaq.row.id)
-                      const ok = await persist('preguntas', next, 'Pregunta eliminada.')
-                      if (ok) setEditingFaq(null)
-                    }}
-                  />
-                ) : (
-                  <span />
-                )}
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditingFaq(null)}
-                    className="min-h-[40px] px-4 rounded-xl border border-[#2c271f] text-xs text-[#b8ad98] cursor-pointer"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={async () => {
-                      try {
-                        const next = upsertOrderedRow(
-                          'preguntas',
-                          sortedFaq,
-                          editingFaq.row,
-                          editingFaq.isNew ? '' : editingFaq.originalId,
-                        )
-                        const ok = await persist('preguntas', next, 'Pregunta guardada.')
-                        if (ok) setEditingFaq(null)
-                      } catch (err) {
-                        setError(err.message || 'Completa pregunta y respuesta.')
-                      }
-                    }}
-                    className="admin-btn-gold min-h-[40px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
-                  >
-                    Guardar
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+          {editingFaq?.isNew && renderFaqEditor()}
 
           <div className="space-y-2.5">
-            {sortedFaq.map((item, index) => (
-              <div key={item.id} className="admin-card admin-card-interactive rounded-2xl p-4 space-y-3">
+            {sortedFaq.map((item, index) => {
+              const isEditingThis = Boolean(editingFaq && !editingFaq.isNew && editingFaq.originalId === item.id)
+              return (
+                <div key={item.id} className="space-y-2">
+                  <div className={`admin-card admin-card-interactive rounded-2xl p-4 space-y-3 ${isEditingThis ? '!border-[#c8a45c]' : ''}`}>
                 <div className="space-y-1.5">
                   <div className="flex items-start gap-2">
                     <span className="px-2 py-0.5 rounded-md bg-[#0c0b0a] border border-[#2c271f] text-[10px] font-semibold text-[#c8a45c] admin-num shrink-0 mt-0.5">
@@ -345,16 +353,25 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
                     </button>
                     <button
                       type="button"
-                      onClick={() => setEditingFaq({ row: item, isNew: false, originalId: item.id })}
-                      className="min-h-[34px] px-3.5 rounded-full border border-[#c8a45c]/60 bg-[#16130f] text-xs font-semibold text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585] inline-flex items-center gap-1.5 cursor-pointer transition"
+                      onClick={() =>
+                        setEditingFaq(isEditingThis ? null : { row: item, isNew: false, originalId: item.id })
+                      }
+                      className={`min-h-[34px] px-3.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${
+                        isEditingThis
+                          ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6]'
+                          : 'border-[#c8a45c]/60 bg-[#16130f] text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585]'
+                      }`}
                     >
-                      <AdminIcon name="edit" size={13} />
-                      <span>Editar</span>
+                      {!isEditingThis && <AdminIcon name="edit" size={13} />}
+                      <span>{isEditingThis ? 'Cerrar' : 'Editar'}</span>
                     </button>
                   </div>
                 </div>
-              </div>
-            ))}
+                  </div>
+                  {isEditingThis && renderFaqEditor()}
+                </div>
+              )
+            })}
           </div>
         </div>
       )}

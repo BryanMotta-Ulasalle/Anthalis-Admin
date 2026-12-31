@@ -73,6 +73,154 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
     }
   }
 
+  function renderEditorForm() {
+    if (!editing) return null
+    return (
+      <div className="admin-card rounded-2xl !border-[#c8a45c]/60 p-4 sm:p-5 space-y-4">
+        <h3 className="admin-heading text-base text-[#e2c585]">
+          {editing.isNew ? 'Nueva tarjeta del carrusel' : 'Editar tarjeta del carrusel'}
+        </h3>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="block space-y-1">
+            <span className="text-xs text-[#b8ad98]">Vincular a un producto</span>
+            <select
+              value={editing.row.producto_id || ''}
+              onChange={e =>
+                setEditing(prev => ({
+                  ...prev,
+                  row: { ...prev.row, producto_id: e.target.value, subcategoria_id: e.target.value ? '' : prev.row.subcategoria_id },
+                }))
+              }
+              className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
+            >
+              <option value="">Ninguno</option>
+              {products.map(p => (
+                <option key={p.id} value={p.id}>
+                  {p.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-xs text-[#b8ad98]">O vincular a una subcategoría</span>
+            <select
+              value={editing.row.subcategoria_id || ''}
+              onChange={e =>
+                setEditing(prev => ({
+                  ...prev,
+                  row: { ...prev.row, subcategoria_id: e.target.value, producto_id: e.target.value ? '' : prev.row.producto_id },
+                }))
+              }
+              className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
+            >
+              <option value="">Ninguna</option>
+              {categoryGroups.map(group => (
+                <optgroup key={group.collection.id} label={group.collection.nombre}>
+                  {group.categories.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="block space-y-1">
+            <span className="text-xs text-[#b8ad98]">Título personalizado (opcional)</span>
+            <input
+              type="text"
+              value={editing.row.titulo || ''}
+              onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, titulo: e.target.value } }))}
+              placeholder="Si se deja vacío hereda del producto/subcategoría"
+              className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-xs text-[#b8ad98]">Enlace interno opcional</span>
+            <input
+              type="text"
+              value={editing.row.enlace || ''}
+              onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, enlace: e.target.value } }))}
+              placeholder="/colecciones?coleccion=princesa"
+              className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
+            />
+          </label>
+        </div>
+
+        <label className="block space-y-1">
+          <span className="text-xs text-[#b8ad98]">Descripción personalizada (opcional)</span>
+          <textarea
+            rows={2}
+            value={editing.row.descripcion || ''}
+            onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))}
+            className="admin-input w-full rounded-xl p-3 text-sm"
+          />
+        </label>
+
+        <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a] p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-[#e2c585]">Foto personalizada (opcional)</span>
+            <label className="min-h-[38px] px-3 rounded-xl border border-[#c8a45c] text-xs text-[#e2c585] inline-flex items-center cursor-pointer">
+              {uploading ? 'Subiendo…' : 'Subir foto'}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                onChange={handleUpload}
+                disabled={uploading}
+                className="hidden"
+              />
+            </label>
+          </div>
+          <input
+            type="text"
+            value={editing.row.imagen || ''}
+            onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: e.target.value } }))}
+            placeholder="Vacío para usar la foto del producto vinculado"
+            className="w-full min-h-[40px] rounded-xl bg-[#16130f] border border-[#2c271f] px-3 text-xs text-[#efe7d6]"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+          {!editing.isNew ? (
+            <ConfirmDeleteButton
+              disabled={saving}
+              onConfirm={async () => {
+                const next = deleteOrderedRow('carrusel', sorted, editing.row.id)
+                const ok = await persist(next, 'Tarjeta eliminada.')
+                if (ok) setEditing(null)
+              }}
+            />
+          ) : (
+            <span />
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setEditing(null)}
+              className="min-h-[42px] px-4 rounded-xl border border-[#2c271f] text-xs text-[#b8ad98] cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={saving || uploading}
+              onClick={handleSave}
+              className="admin-btn-gold min-h-[42px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              {saving ? 'Guardando…' : 'Guardar'}
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -105,150 +253,7 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
         </div>
       )}
 
-      {editing && (
-        <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 sm:p-5 space-y-4">
-          <h3 className="admin-heading text-base text-[#e2c585]">
-            {editing.isNew ? 'Nueva tarjeta del carrusel' : 'Editar tarjeta del carrusel'}
-          </h3>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="block space-y-1">
-              <span className="text-xs text-[#b8ad98]">Vincular a un producto</span>
-              <select
-                value={editing.row.producto_id || ''}
-                onChange={e =>
-                  setEditing(prev => ({
-                    ...prev,
-                    row: { ...prev.row, producto_id: e.target.value, subcategoria_id: e.target.value ? '' : prev.row.subcategoria_id },
-                  }))
-                }
-                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
-              >
-                <option value="">Ninguno</option>
-                {products.map(p => (
-                  <option key={p.id} value={p.id}>
-                    {p.nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-xs text-[#b8ad98]">O vincular a una subcategoría</span>
-              <select
-                value={editing.row.subcategoria_id || ''}
-                onChange={e =>
-                  setEditing(prev => ({
-                    ...prev,
-                    row: { ...prev.row, subcategoria_id: e.target.value, producto_id: e.target.value ? '' : prev.row.producto_id },
-                  }))
-                }
-                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
-              >
-                <option value="">Ninguna</option>
-                {categoryGroups.map(group => (
-                  <optgroup key={group.collection.id} label={group.collection.nombre}>
-                    {group.categories.map(c => (
-                      <option key={c.id} value={c.id}>
-                        {c.nombre}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="block space-y-1">
-              <span className="text-xs text-[#b8ad98]">Título personalizado (opcional)</span>
-              <input
-                type="text"
-                value={editing.row.titulo || ''}
-                onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, titulo: e.target.value } }))}
-                placeholder="Si se deja vacío hereda del producto/subcategoría"
-                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
-              />
-            </label>
-
-            <label className="block space-y-1">
-              <span className="text-xs text-[#b8ad98]">Enlace interno opcional</span>
-              <input
-                type="text"
-                value={editing.row.enlace || ''}
-                onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, enlace: e.target.value } }))}
-                placeholder="/colecciones?coleccion=princesa"
-                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
-              />
-            </label>
-          </div>
-
-          <label className="block space-y-1">
-            <span className="text-xs text-[#b8ad98]">Descripción personalizada (opcional)</span>
-            <textarea
-              rows={2}
-              value={editing.row.descripcion || ''}
-              onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))}
-              className="admin-input w-full rounded-xl p-3 text-sm"
-            />
-          </label>
-
-          <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a] p-3 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-[#e2c585]">Foto personalizada (opcional)</span>
-              <label className="min-h-[38px] px-3 rounded-xl border border-[#c8a45c] text-xs text-[#e2c585] inline-flex items-center cursor-pointer">
-                {uploading ? 'Subiendo…' : 'Subir foto'}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
-                  onChange={handleUpload}
-                  disabled={uploading}
-                  className="hidden"
-                />
-              </label>
-            </div>
-            <input
-              type="text"
-              value={editing.row.imagen || ''}
-              onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: e.target.value } }))}
-              placeholder="Vacío para usar la foto del producto vinculado"
-              className="w-full min-h-[40px] rounded-xl bg-[#16130f] border border-[#2c271f] px-3 text-xs text-[#efe7d6]"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-            {!editing.isNew ? (
-              <ConfirmDeleteButton
-                disabled={saving}
-                onConfirm={async () => {
-                  const next = deleteOrderedRow('carrusel', sorted, editing.row.id)
-                  const ok = await persist(next, 'Tarjeta eliminada.')
-                  if (ok) setEditing(null)
-                }}
-              />
-            ) : (
-              <span />
-            )}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setEditing(null)}
-                className="min-h-[42px] px-4 rounded-xl border border-[#2c271f] text-xs text-[#b8ad98] cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={saving || uploading}
-                onClick={handleSave}
-                className="admin-btn-gold min-h-[42px] px-5 rounded-xl text-xs font-semibold cursor-pointer"
-              >
-                {saving ? 'Guardando…' : 'Guardar'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {editing?.isNew && renderEditorForm()}
 
       <div className="space-y-2.5">
         {sorted.map((slide, index) => {
@@ -256,24 +261,29 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
           const linkedCat = categories.find(c => c.id === slide.subcategoria_id)
           const previewImage = slide.imagen || linkedProduct?.imagen || linkedCat?.imagen || ''
           const title = slide.titulo || linkedProduct?.nombre || linkedCat?.nombre || slide.id
+          const isEditingThis = Boolean(editing && !editing.isNew && editing.originalId === slide.id)
 
           return (
-            <div
-              key={slide.id}
-              draggable={!saving}
-              onDragStart={() => setDragIndex(index)}
-              onDragOver={e => e.preventDefault()}
-              onDrop={async () => {
-                if (dragIndex === null || dragIndex === index) return
-                const next = reorderItem(sorted, dragIndex, index)
-                setDragIndex(null)
-                await persist(next, 'Orden actualizado.')
-              }}
-              onDragEnd={() => setDragIndex(null)}
-              className={`admin-card admin-card-interactive rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${
-                dragIndex === index ? '!border-[#c8a45c] opacity-75' : ''
-              }`}
-            >
+            <div key={slide.id} className="space-y-2">
+              <div
+                draggable={!saving}
+                onDragStart={() => setDragIndex(index)}
+                onDragOver={e => e.preventDefault()}
+                onDrop={async () => {
+                  if (dragIndex === null || dragIndex === index) return
+                  const next = reorderItem(sorted, dragIndex, index)
+                  setDragIndex(null)
+                  await persist(next, 'Orden actualizado.')
+                }}
+                onDragEnd={() => setDragIndex(null)}
+                className={`admin-card admin-card-interactive rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${
+                  dragIndex === index
+                    ? '!border-[#c8a45c] opacity-75'
+                    : isEditingThis
+                      ? '!border-[#c8a45c]'
+                      : ''
+                }`}
+              >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <span
                   aria-hidden="true"
@@ -352,15 +362,25 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
                     onClick={() => {
                       setError('')
                       setNotice('')
-                      setEditing({ row: slide, isNew: false, originalId: slide.id })
+                      if (isEditingThis) {
+                        setEditing(null)
+                      } else {
+                        setEditing({ row: slide, isNew: false, originalId: slide.id })
+                      }
                     }}
-                    className="min-h-[34px] px-3.5 rounded-full border border-[#c8a45c]/60 bg-[#16130f] text-xs font-semibold text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585] inline-flex items-center gap-1.5 cursor-pointer transition"
+                    className={`min-h-[34px] px-3.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${
+                      isEditingThis
+                        ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6]'
+                        : 'border-[#c8a45c]/60 bg-[#16130f] text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585]'
+                    }`}
                   >
-                    <AdminIcon name="edit" size={13} />
-                    <span>Editar</span>
+                    {!isEditingThis && <AdminIcon name="edit" size={13} />}
+                    <span>{isEditingThis ? 'Cerrar' : 'Editar'}</span>
                   </button>
                 </div>
               </div>
+              </div>
+              {isEditingThis && renderEditorForm()}
             </div>
           )
         })}
