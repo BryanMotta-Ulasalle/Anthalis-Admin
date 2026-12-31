@@ -90,7 +90,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
           className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
         >
           <AdminIcon name="plus" size={16} />
-          <span>Subir momento</span>
+          <span>Subir foto</span>
         </button>
       </div>
 
@@ -113,8 +113,11 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
 
           <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a] p-3.5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-[#e2c585]">Fotografía *</span>
-              <label className="min-h-[40px] px-3.5 rounded-xl border border-[#c8a45c] text-xs font-semibold text-[#e2c585] inline-flex items-center cursor-pointer">
+              <div>
+                <span className="block text-xs text-[#e2c585]">Fotografía *</span>
+                <span className="block text-[10px] text-[#8f8574]">WebP automático · Recorte 1:1</span>
+              </div>
+              <label className="min-h-[40px] px-4 rounded-xl border border-[#c8a45c] bg-[#16130f] text-xs font-semibold text-[#e2c585] inline-flex items-center cursor-pointer hover:bg-[#1f1911]">
                 {uploading ? 'Subiendo foto…' : 'Elegir o tomar foto'}
                 <input
                   type="file"
@@ -249,7 +252,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                   disabled={saving}
                   value={index}
                   onChange={e => persist(reorderItem(sorted, index, Number(e.target.value)), 'Orden actualizado.')}
-                  className="admin-input min-h-[38px] rounded-xl px-2.5 text-xs font-medium text-[#efe7d6] admin-num cursor-pointer disabled:opacity-40"
+                  className="admin-input min-h-[34px] rounded-full px-3 text-xs font-medium text-[#efe7d6] admin-num cursor-pointer disabled:opacity-40"
                 >
                   {sorted.map((opt, pos) => (
                     <option key={opt.id} value={pos}>
@@ -262,7 +265,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                   disabled={saving || index === 0}
                   onClick={() => persist(moveItem(sorted, index, -1), 'Orden actualizado.')}
                   aria-label="Subir momento"
-                  className="min-w-[38px] min-h-[38px] rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                  className="w-9 h-9 rounded-full border border-[#2c271f] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition flex items-center justify-center"
                 >
                   ↑
                 </button>
@@ -271,7 +274,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                   disabled={saving || index === sorted.length - 1}
                   onClick={() => persist(moveItem(sorted, index, 1), 'Orden actualizado.')}
                   aria-label="Bajar momento"
-                  className="min-w-[38px] min-h-[38px] rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                  className="w-9 h-9 rounded-full border border-[#2c271f] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition flex items-center justify-center"
                 >
                   ↓
                 </button>
@@ -286,15 +289,15 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                       'Visibilidad actualizada.',
                     )
                   }
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
+                  className={`min-h-[34px] px-3.5 rounded-full text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
                     item.visible === 'SI'
-                      ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-200 hover:bg-emerald-950/70'
-                      : 'bg-[#0c0b0a] border-[#383127] text-[#a59a87] hover:text-[#efe7d6]'
+                      ? 'bg-[#10382a] border-[#246b50] text-[#9be7c7]'
+                      : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574] hover:text-[#efe7d6]'
                   }`}
                 >
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 ${
-                      item.visible === 'SI' ? 'bg-emerald-400' : 'bg-[#6f6657]'
+                      item.visible === 'SI' ? 'bg-[#34d399]' : 'bg-[#6f6657]'
                     }`}
                   />
                   {item.visible === 'SI' ? 'Visible' : 'Oculto'}
@@ -306,9 +309,9 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                     setNotice('')
                     setEditing({ row: item, isNew: false, originalId: item.id })
                   }}
-                  className="min-h-[38px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] hover:bg-[#261f14] inline-flex items-center gap-1.5 cursor-pointer transition"
+                  className="min-h-[34px] px-3.5 rounded-full border border-[#c8a45c]/60 bg-[#16130f] text-xs font-semibold text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585] inline-flex items-center gap-1.5 cursor-pointer transition"
                 >
-                  <AdminIcon name="edit" size={14} />
+                  <AdminIcon name="edit" size={13} />
                   <span>Editar</span>
                 </button>
               </div>

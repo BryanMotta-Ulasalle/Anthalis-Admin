@@ -145,7 +145,7 @@ export default function HomeEditor({ rows = [], onNotify, onDirtyChange }) {
           <button
             type="submit"
             disabled={saving}
-            className="admin-btn-gold min-h-[48px] px-6 rounded-xl text-sm font-semibold cursor-pointer"
+            className="admin-btn-gold w-full sm:w-auto min-h-[48px] px-6 rounded-xl text-sm font-semibold cursor-pointer"
           >
             {saving ? 'Guardando…' : 'Guardar portada'}
           </button>

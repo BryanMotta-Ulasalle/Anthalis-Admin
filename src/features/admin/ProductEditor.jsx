@@ -187,18 +187,18 @@ export default function ProductEditor({
         <button
           type="button"
           onClick={handleRequestCancel}
-          className="min-h-[44px] px-4 rounded-xl border border-[#383127] bg-[#16130f] text-xs font-medium text-[#efe7d6] hover:border-[#c8a45c] cursor-pointer transition"
+          className="min-h-[40px] px-4 rounded-full border border-[#2c271f] bg-[#16130f] text-xs font-medium text-[#efe7d6] hover:border-[#c8a45c] cursor-pointer transition"
         >
-          ← Volver a productos
+          ← Volver
         </button>
 
         <div className="flex items-center gap-2 min-w-0">
           {isDirty && (
-            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-950/60 border border-amber-500/40 text-amber-200 shrink-0">
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#c97a16] text-[#0c0b0a] shrink-0">
               Sin guardar
             </span>
           )}
-          <h2 className="admin-heading text-base sm:text-lg text-[#e2c585] truncate">
+          <h2 className="hidden sm:block admin-heading text-base sm:text-lg text-[#e2c585] truncate">
             {isNew ? 'Nuevo arreglo' : draft.nombre || 'Editar arreglo'}
           </h2>
         </div>
@@ -206,7 +206,7 @@ export default function ProductEditor({
         <button
           type="button"
           onClick={() => setShowMobilePreview(prev => !prev)}
-          className="lg:hidden min-h-[40px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] cursor-pointer"
+          className="lg:hidden min-h-[40px] px-4 rounded-full border border-[#2c271f] bg-[#16130f] text-xs font-medium text-[#efe7d6] hover:border-[#c8a45c] cursor-pointer transition"
         >
           {showMobilePreview ? 'Ocultar tarjeta' : 'Ver tarjeta'}
         </button>
@@ -260,7 +260,7 @@ export default function ProductEditor({
                 onClick={() => setTab(item.id)}
                 className={`min-h-[40px] px-2 rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                   tab === item.id
-                    ? 'bg-[#d8d2c7] text-[#2b241c] font-bold shadow-sm'
+                    ? 'bg-[#efe7d6] text-[#0c0b0a] font-bold shadow-sm'
                     : 'text-[#b8ad98] hover:text-[#efe7d6] hover:bg-[#1a1510]'
                 }`}
               >
@@ -456,8 +456,8 @@ export default function ProductEditor({
                           aria-pressed={active}
                           className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs border inline-flex items-center gap-1.5 cursor-pointer transition ${
                             active
-                              ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold shadow-sm'
-                              : 'bg-[#16130f] text-[#b8ad98] border-[#383127] hover:border-[#c8a45c]/60 hover:text-[#efe7d6]'
+                              ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6] font-semibold shadow-sm'
+                              : 'bg-[#16130f] text-[#b8ad98] border-[#2c271f] hover:border-[#c8a45c]/60 hover:text-[#efe7d6]'
                           }`}
                         >
                           <span aria-hidden="true" className="text-[11px] leading-none">
@@ -629,10 +629,10 @@ export default function ProductEditor({
                         key={flower}
                         type="button"
                         onClick={() => toggleFlower(flower)}
-                        className={`min-h-[38px] px-3 rounded-full text-xs border cursor-pointer ${
+                        className={`min-h-[38px] px-3.5 rounded-full text-xs border cursor-pointer transition ${
                           active
-                            ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold'
-                            : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f]'
+                            ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6] font-semibold'
+                            : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f] hover:border-[#c8a45c]/50'
                         }`}
                       >
                         {flower}
@@ -703,10 +703,10 @@ export default function ProductEditor({
                   <button
                     type="button"
                     onClick={() => setField('color_envoltorio', '')}
-                    className={`min-h-[36px] px-3 rounded-full text-xs border cursor-pointer ${
+                    className={`min-h-[36px] px-3.5 rounded-full text-xs border cursor-pointer transition ${
                       !draft.color_envoltorio
-                        ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold'
-                        : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f]'
+                        ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6] font-semibold'
+                        : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f] hover:border-[#c8a45c]/50'
                     }`}
                   >
                     Sin especificar
@@ -716,10 +716,10 @@ export default function ProductEditor({
                       key={color}
                       type="button"
                       onClick={() => setField('color_envoltorio', color)}
-                      className={`min-h-[36px] px-3 rounded-full text-xs border capitalize cursor-pointer ${
+                      className={`min-h-[36px] px-3.5 rounded-full text-xs border capitalize cursor-pointer transition ${
                         draft.color_envoltorio === color
-                          ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold'
-                          : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f]'
+                          ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6] font-semibold'
+                          : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f] hover:border-[#c8a45c]/50'
                       }`}
                     >
                       {color}

@@ -93,11 +93,13 @@ export default function AdminShell({ user, content }) {
       <aside className="admin-sidebar hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen p-4 gap-5">
         <div className="flex items-center gap-3 px-2 pt-1">
           <div className="admin-logo-halo shrink-0">
-            <img
-              src="/media/logo.webp"
-              alt="Anthalis"
-              className="w-11 h-11 object-contain mix-blend-lighten relative"
-            />
+            <div className="relative w-10 h-10 rounded-full border border-[#c8a45c]/55 bg-[#18140f] p-1.5 flex items-center justify-center">
+              <img
+                src="/media/logo.webp"
+                alt="Anthalis"
+                className="w-full h-full object-contain mix-blend-lighten"
+              />
+            </div>
           </div>
           <div className="min-w-0">
             <p className="admin-heading text-base text-[#e2c585] leading-tight">Anthalis</p>
@@ -115,7 +117,7 @@ export default function AdminShell({ user, content }) {
                 onClick={() => requestTabChange(tab.id)}
                 className={`w-full min-h-[44px] px-3 rounded-xl flex items-center justify-between gap-2 text-xs transition cursor-pointer border ${
                   active
-                    ? 'bg-[#1f1912] border-[#c8a45c]/60 text-[#efe7d6] font-semibold'
+                    ? 'bg-[#1f1912] border-[#c8a45c]/75 text-[#efe7d6] font-semibold'
                     : 'bg-transparent border-transparent text-[#b8ad98] hover:text-[#efe7d6] hover:bg-[#16130f]'
                 }`}
               >
@@ -191,11 +193,13 @@ export default function AdminShell({ user, content }) {
         <header className="sticky top-0 z-20 bg-[#100d0a]/90 backdrop-blur border-b border-[#2c271f] px-4 py-3">
           <div className="max-w-5xl mx-auto flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <img
-                src="/media/logo.webp"
-                alt="Anthalis"
-                className="w-8 h-8 object-contain mix-blend-lighten lg:hidden shrink-0"
-              />
+              <div className="w-9 h-9 rounded-full border border-[#c8a45c]/55 bg-[#18140f] p-1.5 flex items-center justify-center lg:hidden shrink-0">
+                <img
+                  src="/media/logo.webp"
+                  alt="Anthalis"
+                  className="w-full h-full object-contain mix-blend-lighten"
+                />
+              </div>
               <div className="min-w-0">
                 <h1 className="admin-heading text-base sm:text-xl text-[#efe7d6] truncate leading-tight">
                   {currentTab.label}
@@ -210,7 +214,7 @@ export default function AdminShell({ user, content }) {
                 disabled={syncing}
                 onClick={handleForceSync}
                 aria-label="Sincronizar con Firestore"
-                className="min-w-[40px] min-h-[40px] rounded-xl border border-[#2c271f] bg-[#16130f] text-[#efe7d6] flex items-center justify-center disabled:opacity-50 cursor-pointer"
+                className="w-10 h-10 rounded-xl border border-[#2c271f] bg-[#16130f] text-[#efe7d6] flex items-center justify-center disabled:opacity-50 cursor-pointer"
               >
                 <AdminIcon name="sync" size={16} className={syncing ? 'animate-spin' : ''} />
               </button>
@@ -221,7 +225,7 @@ export default function AdminShell({ user, content }) {
                   navigate('/')
                 }}
                 aria-label="Ver tienda"
-                className="min-w-[40px] min-h-[40px] rounded-xl border border-[#2c271f] bg-[#16130f] text-[#e2c585] flex items-center justify-center"
+                className="w-10 h-10 rounded-xl border border-[#2c271f] bg-[#16130f] text-[#e2c585] flex items-center justify-center"
               >
                 <AdminIcon name="external" size={16} />
               </a>
@@ -229,7 +233,7 @@ export default function AdminShell({ user, content }) {
                 type="button"
                 onClick={() => void logoutAdmin()}
                 aria-label="Cerrar sesión"
-                className="min-w-[40px] min-h-[40px] rounded-xl border border-[#2c271f] bg-[#16130f] text-[#b8ad98] flex items-center justify-center cursor-pointer"
+                className="w-10 h-10 rounded-xl border border-[#2c271f] bg-[#16130f] text-[#b8ad98] flex items-center justify-center cursor-pointer"
               >
                 <AdminIcon name="logout" size={16} />
               </button>

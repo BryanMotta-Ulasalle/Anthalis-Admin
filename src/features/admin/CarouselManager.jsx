@@ -302,7 +302,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                     disabled={saving || index === 0}
                     onClick={() => persist(moveItem(sorted, index, -1), 'Orden actualizado.')}
                     aria-label="Subir"
-                    className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                    className="w-9 h-9 rounded-full border border-[#2c271f] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition flex items-center justify-center"
                   >
                     ↑
                   </button>
@@ -311,7 +311,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                     disabled={saving || index === sorted.length - 1}
                     onClick={() => persist(moveItem(sorted, index, 1), 'Orden actualizado.')}
                     aria-label="Bajar"
-                    className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                    className="w-9 h-9 rounded-full border border-[#2c271f] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition flex items-center justify-center"
                   >
                     ↓
                   </button>
@@ -328,15 +328,15 @@ export default function CarouselManager({ slides = [], products = [], categories
                         'Estado actualizado.',
                       )
                     }
-                    className={`min-h-[38px] px-3.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
+                    className={`min-h-[34px] px-3.5 rounded-full text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
                       slide.activo === 'SI'
-                        ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-200 hover:bg-emerald-950/70'
-                        : 'bg-[#0c0b0a] border-[#383127] text-[#a59a87] hover:text-[#efe7d6]'
+                        ? 'bg-[#10382a] border-[#246b50] text-[#9be7c7]'
+                        : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574] hover:text-[#efe7d6]'
                     }`}
                   >
                     <span
                       className={`w-2 h-2 rounded-full shrink-0 ${
-                        slide.activo === 'SI' ? 'bg-emerald-400' : 'bg-[#6f6657]'
+                        slide.activo === 'SI' ? 'bg-[#34d399]' : 'bg-[#6f6657]'
                       }`}
                     />
                     {slide.activo === 'SI' ? 'Activa' : 'Oculta'}
@@ -348,9 +348,9 @@ export default function CarouselManager({ slides = [], products = [], categories
                       setNotice('')
                       setEditing({ row: slide, isNew: false, originalId: slide.id })
                     }}
-                    className="min-h-[38px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] hover:bg-[#261f14] inline-flex items-center gap-1.5 cursor-pointer transition"
+                    className="min-h-[34px] px-3.5 rounded-full border border-[#c8a45c]/60 bg-[#16130f] text-xs font-semibold text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585] inline-flex items-center gap-1.5 cursor-pointer transition"
                   >
-                    <AdminIcon name="edit" size={14} />
+                    <AdminIcon name="edit" size={13} />
                     <span>Editar</span>
                   </button>
                 </div>

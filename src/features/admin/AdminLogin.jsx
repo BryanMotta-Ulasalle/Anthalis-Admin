@@ -73,11 +73,13 @@ export default function AdminLogin({ externalError = '' }) {
       <div className="admin-card w-full max-w-md mx-auto rounded-3xl p-5 sm:p-8 space-y-4 sm:space-y-5">
         <div className="text-center space-y-2">
           <div className="admin-logo-halo inline-flex mx-auto">
-            <img
-              src="/media/logo.webp"
-              alt="Anthalis"
-              className="w-16 h-16 sm:w-20 sm:h-20 object-contain mix-blend-lighten relative"
-            />
+            <div className="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full border border-[#c8a45c]/55 bg-[#18140f] p-2.5 flex items-center justify-center">
+              <img
+                src="/media/logo.webp"
+                alt="Anthalis"
+                className="w-full h-full object-contain mix-blend-lighten"
+              />
+            </div>
           </div>
           <p className="text-[10px] uppercase tracking-[0.26em] text-[#c8a45c]">
             Panel Administrativo

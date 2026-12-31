@@ -120,17 +120,17 @@ export default function CollectionsManager({ mainCategories = [], categories = [
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="grid grid-cols-2 sm:inline-flex gap-1.5 bg-[#16130f] border border-[#2c271f] p-1.5 rounded-xl w-full sm:w-auto">
+        <div className="grid grid-cols-2 sm:inline-flex gap-1 bg-[#16130f] border border-[#2c271f] p-1 rounded-full w-full sm:w-auto">
           <button
             type="button"
             onClick={() => {
               setSubTab('subcategorias')
               setEditing(null)
             }}
-            className={`min-h-[40px] px-4 rounded-lg text-xs font-medium cursor-pointer transition ${
+            className={`min-h-[38px] px-4 rounded-full text-xs font-medium cursor-pointer transition ${
               subTab === 'subcategorias'
-                ? 'bg-[#d8d2c7] text-[#2b241c] font-bold shadow-sm'
-                : 'text-[#b8ad98] hover:text-[#efe7d6] hover:bg-[#1f1a14]'
+                ? 'bg-[#efe7d6] text-[#0c0b0a] font-semibold shadow-sm'
+                : 'text-[#b8ad98] hover:text-[#efe7d6]'
             }`}
           >
             Colecciones ({sortedSubs.length})
@@ -141,10 +141,10 @@ export default function CollectionsManager({ mainCategories = [], categories = [
               setSubTab('principales')
               setEditing(null)
             }}
-            className={`min-h-[40px] px-4 rounded-lg text-xs font-medium cursor-pointer transition ${
+            className={`min-h-[38px] px-4 rounded-full text-xs font-medium cursor-pointer transition ${
               subTab === 'principales'
-                ? 'bg-[#d8d2c7] text-[#2b241c] font-bold shadow-sm'
-                : 'text-[#b8ad98] hover:text-[#efe7d6] hover:bg-[#1f1a14]'
+                ? 'bg-[#efe7d6] text-[#0c0b0a] font-semibold shadow-sm'
+                : 'text-[#b8ad98] hover:text-[#efe7d6]'
             }`}
           >
             Principales ({sortedMain.length})
@@ -339,7 +339,11 @@ export default function CollectionsManager({ mainCategories = [], categories = [
               }}
               onDragEnd={() => setDragIndex(null)}
               className={`admin-card admin-card-interactive rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${
-                dragIndex === index ? '!border-[#c8a45c] opacity-75' : ''
+                dragIndex === index
+                  ? '!border-[#c8a45c] opacity-75'
+                  : editing?.row?.id === row.id
+                    ? '!border-[#c8a45c]'
+                    : ''
               }`}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -386,7 +390,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                     disabled={saving || index === 0}
                     onClick={() => handleMove(index, -1)}
                     aria-label="Subir"
-                    className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                    className="w-9 h-9 rounded-full border border-[#2c271f] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition flex items-center justify-center"
                   >
                     ↑
                   </button>
@@ -395,7 +399,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                     disabled={saving || index === activeRows.length - 1}
                     onClick={() => handleMove(index, 1)}
                     aria-label="Bajar"
-                    className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                    className="w-9 h-9 rounded-full border border-[#2c271f] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition flex items-center justify-center"
                   >
                     ↓
                   </button>
@@ -405,15 +409,15 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                     type="button"
                     disabled={saving}
                     onClick={() => handleToggle(row)}
-                    className={`min-h-[38px] px-3.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
+                    className={`min-h-[34px] px-3.5 rounded-full text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
                       isVisible
-                        ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-200 hover:bg-emerald-950/70'
-                        : 'bg-[#0c0b0a] border-[#383127] text-[#a59a87] hover:text-[#efe7d6]'
+                        ? 'bg-[#10382a] border-[#246b50] text-[#9be7c7]'
+                        : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574] hover:text-[#efe7d6]'
                     }`}
                   >
                     <span
                       className={`w-2 h-2 rounded-full shrink-0 ${
-                        isVisible ? 'bg-emerald-400' : 'bg-[#6f6657]'
+                        isVisible ? 'bg-[#34d399]' : 'bg-[#6f6657]'
                       }`}
                     />
                     {isVisible ? 'Activa' : 'Oculta'}
@@ -425,9 +429,9 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                       setNotice('')
                       setEditing({ section: activeSection, row, isNew: false, originalId: row.id })
                     }}
-                    className="min-h-[38px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] hover:bg-[#261f14] inline-flex items-center gap-1.5 cursor-pointer transition"
+                    className="min-h-[34px] px-3.5 rounded-full border border-[#c8a45c]/60 bg-[#16130f] text-xs font-semibold text-[#e2c585] hover:bg-[#1f1911] hover:border-[#e2c585] inline-flex items-center gap-1.5 cursor-pointer transition"
                   >
-                    <AdminIcon name="edit" size={14} />
+                    <AdminIcon name="edit" size={13} />
                     <span>Editar</span>
                   </button>
                 </div>
