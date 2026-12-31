@@ -198,6 +198,7 @@ export default function AdminShell({ user, content }) {
             faqRows={content.preguntas?.rows ?? []}
             content={content}
             onNotify={showToast}
+            onDirtyChange={setHasUnsavedChanges}
           />
         )}
       </main>

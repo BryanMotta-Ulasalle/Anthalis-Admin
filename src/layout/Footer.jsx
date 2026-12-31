@@ -1,4 +1,5 @@
-import {mapsUrl, businessPhoneLabel} from '../config/site.js'
+import { mapsUrl, businessPhoneLabel } from '../config/site.js'
+import { formatWhatsAppLabel } from '../utils/presentation.js'
 
 // Orla tallada: los datos prácticos en celdas de piedra.
 export default function Footer({business, info}) {
@@ -12,7 +13,8 @@ export default function Footer({business, info}) {
       </div>
       <div className="orla-cell">
         <h2>Pedidos</h2>
-        <a href={'https://wa.me/' + business.whatsapp} target="_blank" rel="noreferrer">WhatsApp {businessPhoneLabel}<span className="sr-only"> (abre WhatsApp)</span></a>
+        <a href={'https://wa.me/' + business.whatsapp} target="_blank" rel="noreferrer">WhatsApp {formatWhatsAppLabel(business.whatsapp, businessPhoneLabel)}<span className="sr-only"> (abre WhatsApp)</span></a>
+        {business.instagram && <a href={business.instagram} target="_blank" rel="noreferrer">Instagram<span className="sr-only"> (abre en otra pestaña)</span></a>}
       </div>
       <div className="orla-cell">
         <h2>Tienda</h2>

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { backup } from '../src/config/data.js'
+import { formatWhatsAppLabel } from '../src/utils/presentation.js'
 import {
   buildCatalogBackupJson,
   createEmptyCarouselSlide,
@@ -104,4 +105,10 @@ test('reorderItem reordena hacia adelante, hacia atrás e ignora índices invál
   assert.equal(reorderItem(items, -1, 2), items)
   assert.equal(reorderItem(items, 1, 1), items)
   assert.equal(reorderItem(items, 0, 10), items)
+})
+
+test('formatWhatsAppLabel formatea números peruanos y aplica respaldo si está vacío', () => {
+  assert.equal(formatWhatsAppLabel('51984997937', 'respaldo'), '984 997 937')
+  assert.equal(formatWhatsAppLabel('34611223344', 'respaldo'), '34611223344')
+  assert.equal(formatWhatsAppLabel('', '984 997 937'), '984 997 937')
 })

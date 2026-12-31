@@ -1,6 +1,16 @@
 // Solo los importes confirmados se publican como precios de venta.
 export const requiresQuote = product => !String(product.precio ?? '').trim() || product.consultar_precio === 'SI' || product.precio_tipo !== 'CONFIRMADO'
 
+export function formatWhatsAppLabel(phone, fallback = '') {
+  const digits = String(phone ?? '').replace(/\D+/g, '')
+  if (!digits) return fallback
+  if (/^51\d{9}$/.test(digits)) {
+    const local = digits.slice(2)
+    return `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6, 9)}`
+  }
+  return digits
+}
+
 // Actualiza los rótulos anteriores sin que una hoja aún sin editar los reponga.
 // Los títulos personalizados nuevos de Google Sheets se siguen respetando.
 export function customerHomeContent(content) {

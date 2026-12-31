@@ -73,7 +73,7 @@ export default function Header({business, count, openOrder, route}) {
           {bouquetConfig.enabled&&<a href="/#crea-tu-ramo" onClick={close}>Crea tu ramo <Icon name="arrow" size={17}/></a>}
           <a href="/" onClick={close}>Inicio <Icon name="arrow" size={17}/></a><a href="/#como-pedir" onClick={close}>Cómo pedir <Icon name="arrow" size={17}/></a><a href="/#contacto" onClick={close}>Visítanos y contáctanos <Icon name="pin" size={18}/></a>
         </nav>
-        <p className="night-menu-note">Florería en Arequipa<br/><span>Flores para grandes momentos</span></p>
+        <p className="night-menu-note">{business.descriptor || 'Florería en Arequipa'}<br/><span>Flores para grandes momentos</span></p>
       </div>
       <div className="night-menu-foot"><a href={'https://wa.me/'+business.whatsapp} target="_blank" rel="noreferrer" className="btn btn-gold full"><Icon name="chat" size={20}/>Conversemos por WhatsApp <Icon name="arrow" size={18}/></a></div>
     </dialog>

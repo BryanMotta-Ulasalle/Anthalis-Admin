@@ -19,7 +19,18 @@ const FIELD_LABELS = {
   favoritos_acento: 'Favoritos: acento',
   favoritos_descripcion: 'Favoritos: descripción',
   momentos_titulo: 'Momentos: título',
+  momentos_acento: 'Momentos: acento (cursiva)',
   momentos_descripcion: 'Momentos: descripción',
+}
+
+const FIELD_MAX = {
+  etiqueta: 50,
+  titulo: 55,
+  acento: 35,
+  boton: 35,
+  descripcion: 220,
+  historia_titulo: 90,
+  historia_texto: 500,
 }
 
 export default function HomeEditor({ rows = [], onNotify, onDirtyChange }) {
@@ -97,14 +108,21 @@ export default function HomeEditor({ rows = [], onNotify, onDirtyChange }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {draft.map(row => {
             const isLong = ['descripcion', 'historia_texto', 'buscador_descripcion', 'favoritos_descripcion', 'momentos_descripcion'].includes(row.clave)
+            const max = FIELD_MAX[row.clave]
             return (
               <label key={row.clave} className={`block space-y-1 ${isLong ? 'sm:col-span-2' : ''}`}>
-                <span className="text-xs font-medium text-[#b8ad98]">
-                  {FIELD_LABELS[row.clave] || row.clave}
-                </span>
+                <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#b8ad98]">
+                  <span>{FIELD_LABELS[row.clave] || row.clave}</span>
+                  {max && (
+                    <span className="tabular-nums text-[11px] text-[#8f8574]">
+                      {String(row.valor || '').length} / {max}
+                    </span>
+                  )}
+                </div>
                 {isLong ? (
                   <textarea
                     rows={3}
+                    maxLength={max}
                     value={row.valor}
                     onChange={e => setDraft(prev => updateKeyValueRows(prev, row.clave, e.target.value))}
                     className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6] focus:outline-none focus:border-[#c8a45c]"
@@ -112,6 +130,7 @@ export default function HomeEditor({ rows = [], onNotify, onDirtyChange }) {
                 ) : (
                   <input
                     type="text"
+                    maxLength={max}
                     value={row.valor}
                     onChange={e => setDraft(prev => updateKeyValueRows(prev, row.clave, e.target.value))}
                     className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] focus:outline-none focus:border-[#c8a45c]"

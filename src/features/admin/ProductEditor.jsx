@@ -320,6 +320,17 @@ export default function ProductEditor({
               </div>
 
               <label className="block space-y-1">
+                <span className="text-xs text-[#b8ad98]">Código interno (opcional)</span>
+                <input
+                  type="text"
+                  value={draft.codigo || ''}
+                  onChange={e => setField('codigo', e.target.value)}
+                  placeholder="Ej. PG1, S-01"
+                  className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] focus:outline-none focus:border-[#c8a45c]"
+                />
+              </label>
+
+              <label className="block space-y-1">
                 <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
                   <span>Descripción</span>
                   <span className="tabular-nums text-[11px] text-[#8f8574]">
@@ -576,6 +587,16 @@ export default function ProductEditor({
                   />
                 </label>
               </div>
+
+              <label className="block space-y-1">
+                <span className="text-xs text-[#b8ad98]">Fecha de ingreso (para ordenar novedades)</span>
+                <input
+                  type="date"
+                  value={draft.fecha_ingreso || ''}
+                  onChange={e => setField('fecha_ingreso', e.target.value)}
+                  className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] tabular-nums"
+                />
+              </label>
             </div>
           )}
 

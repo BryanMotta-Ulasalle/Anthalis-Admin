@@ -35,7 +35,8 @@ export default function App() {
     )
   }
 
-  const business = { ...valuesOf(content.negocio.rows), whatsapp: businessWhatsApp }
+  const businessValues = valuesOf(content.negocio.rows)
+  const business = { ...businessValues, whatsapp: businessValues.whatsapp || businessWhatsApp }
   const hero = customerHomeContent(valuesOf(content.portada.rows))
   const info = valuesOf(content.informacion.rows)
   const { mainCategories, subcategories, categories, products } = prepareCatalog(

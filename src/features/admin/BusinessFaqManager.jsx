@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import {
@@ -21,7 +21,15 @@ const BUSINESS_LABELS = {
   ciudad: 'Ciudad',
 }
 
-export default function BusinessFaqManager({ businessRows = [], infoRows = [], faqRows = [], content, onNotify }) {
+const INFO_LABELS = {
+  horario: 'Horario de atención',
+  reparto: 'Reparto y entregas',
+  anticipacion: 'Anticipación de pedidos',
+  personalizacion: 'Personalización de arreglos',
+  pagos: 'Medios de pago',
+}
+
+export default function BusinessFaqManager({ businessRows = [], infoRows = [], faqRows = [], content, onNotify, onDirtyChange }) {
   const [subTab, setSubTab] = useState('negocio')
   const [businessDraft, setBusinessDraft] = useState(businessRows)
   const [infoDraft, setInfoDraft] = useState(infoRows)
@@ -32,6 +40,18 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
 
   useEffect(() => setBusinessDraft(businessRows), [businessRows])
   useEffect(() => setInfoDraft(infoRows), [infoRows])
+
+  const isDirty = useMemo(
+    () =>
+      JSON.stringify(businessDraft) !== JSON.stringify(businessRows) ||
+      JSON.stringify(infoDraft) !== JSON.stringify(infoRows),
+    [businessDraft, businessRows, infoDraft, infoRows],
+  )
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty)
+    return () => onDirtyChange?.(false)
+  }, [isDirty, onDirtyChange])
 
   const sortedFaq = [...faqRows].sort((a, b) => Number(a.orden) - Number(b.orden))
 
@@ -123,29 +143,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {businessDraft.map(row => {
               const isLong = ['presentacion', 'mensaje_inicial', 'direccion'].includes(row.clave)
-              function handleDownloadBackup() {
-    const json = buildCatalogBackupJson(
-      content || {
-        negocio: { rows: businessRows },
-        informacion: { rows: infoRows },
-        preguntas: { rows: faqRows },
-      },
-    )
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const dateStamp = new Date().toISOString().slice(0, 10)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `anthalis-respaldo-${dateStamp}.json`
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
-    setNotice('Respaldo JSON descargado.')
-    onNotify?.('Respaldo JSON descargado.', 'success')
-  }
-
-  return (
+              return (
                 <label key={row.clave} className={`block space-y-1 ${isLong ? 'sm:col-span-2' : ''}`}>
                   <span className="text-xs font-medium text-[#b8ad98]">
                     {BUSINESS_LABELS[row.clave] || row.clave}
@@ -209,7 +207,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
         >
           {infoDraft.map(row => (
             <label key={row.clave} className="block space-y-1">
-              <span className="text-xs font-medium text-[#e2c585]">{row.clave}</span>
+              <span className="text-xs font-medium text-[#e2c585]">{INFO_LABELS[row.clave] || row.clave}</span>
               {row.ayuda && <span className="block text-[11px] text-[#8f8574]">{row.ayuda}</span>}
               <textarea
                 rows={3}
