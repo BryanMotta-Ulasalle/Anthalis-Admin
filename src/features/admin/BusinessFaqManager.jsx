@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
+import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import {
   createEmptyFaq,
   deleteOrderedRow,
@@ -205,18 +206,14 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
 
               <div className="flex justify-between gap-2 pt-1">
                 {!editingFaq.isNew ? (
-                  <button
-                    type="button"
+                  <ConfirmDeleteButton
                     disabled={saving}
-                    onClick={async () => {
+                    onConfirm={async () => {
                       const next = deleteOrderedRow('preguntas', sortedFaq, editingFaq.row.id)
                       const ok = await persist('preguntas', next, 'Pregunta eliminada.')
                       if (ok) setEditingFaq(null)
                     }}
-                    className="min-h-[40px] px-3.5 rounded-xl border border-red-500/40 text-xs text-red-300 cursor-pointer"
-                  >
-                    Eliminar
-                  </button>
+                  />
                 ) : (
                   <span />
                 )}

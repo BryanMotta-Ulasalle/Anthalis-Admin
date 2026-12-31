@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { imageFor } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
+import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import { slugifyId } from './productModel.js'
 import {
   createEmptyMainCategory,
@@ -259,14 +260,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             {!editing.isNew ? (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => handleDelete(editing.row)}
-                className="min-h-[42px] px-3.5 rounded-xl border border-red-500/40 text-xs text-red-300 cursor-pointer"
-              >
-                Eliminar
-              </button>
+              <ConfirmDeleteButton disabled={saving} onConfirm={() => handleDelete(editing.row)} />
             ) : (
               <span />
             )}

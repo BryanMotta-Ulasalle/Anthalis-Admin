@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { imageFor } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
+import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import {
   createEmptyMoment,
   deleteOrderedRow,
@@ -145,18 +146,14 @@ export default function MomentsManager({ moments = [], user }) {
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             {!editing.isNew ? (
-              <button
-                type="button"
+              <ConfirmDeleteButton
                 disabled={saving}
-                onClick={async () => {
+                onConfirm={async () => {
                   const next = deleteOrderedRow('momentos', sorted, editing.row.id)
                   const ok = await persist(next, 'Momento eliminado.')
                   if (ok) setEditing(null)
                 }}
-                className="min-h-[42px] px-3.5 rounded-xl border border-red-500/40 text-xs text-red-300 cursor-pointer"
-              >
-                Eliminar
-              </button>
+              />
             ) : (
               <span />
             )}

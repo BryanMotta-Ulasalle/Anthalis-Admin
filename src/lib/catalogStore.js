@@ -176,4 +176,12 @@ export async function saveSectionToFirestore(
   return { rows: validated, source: 'firestore', updatedAt, stale: false }
 }
 
+export function clearFirestoreCatalogCache(storage = defaultStorage()) {
+  try {
+    storage?.removeItem(META_KEY)
+  } catch {
+    /* Almacenamiento bloqueado. */
+  }
+}
+
 export { isFirebaseConfigured }

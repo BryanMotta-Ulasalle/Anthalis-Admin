@@ -1,4 +1,9 @@
 import { useState } from 'react'
+import {
+  CATALOG_UPDATED_EVENT,
+  clearFirestoreCatalogCache,
+  loadCatalogFromFirestore,
+} from '../../lib/catalogStore.js'
 import { navigate } from '../../utils/navigation.js'
 import { logoutAdmin } from './auth.js'
 import BusinessFaqManager from './BusinessFaqManager.jsx'
@@ -19,7 +24,27 @@ const ADMIN_TABS = [
 
 export default function AdminShell({ user, content }) {
   const [activeTab, setActiveTab] = useState('productos')
+  const [syncing, setSyncing] = useState(false)
   const currentTab = ADMIN_TABS.find(tab => tab.id === activeTab) ?? ADMIN_TABS[0]
+
+  async function handleForceSync() {
+    setSyncing(true)
+    try {
+      clearFirestoreCatalogCache()
+      const loaded = await loadCatalogFromFirestore()
+      for (const [section, value] of Object.entries(loaded)) {
+        if (value?.rows) {
+          window.dispatchEvent(
+            new CustomEvent(CATALOG_UPDATED_EVENT, {
+              detail: { section, rows: value.rows, updatedAt: value.updatedAt },
+            }),
+          )
+        }
+      }
+    } finally {
+      setSyncing(false)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#0c0b0a] text-[#efe7d6] flex flex-col">
@@ -58,9 +83,19 @@ export default function AdminShell({ user, content }) {
           <span className="text-[#b8ad98] truncate">
             Sesión: <strong className="text-[#efe7d6]">{user?.email}</strong>
           </span>
-          <span className="px-2.5 py-1 rounded-full bg-[#0c0b0a] border border-[#2c271f] text-[#b8ad98]">
-            Fuente: <strong className="text-[#e2c585]">{content.productos?.source || 'backup'}</strong>
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-1 rounded-full bg-[#0c0b0a] border border-[#2c271f] text-[#b8ad98]">
+              Fuente: <strong className="text-[#e2c585]">{content.productos?.source || 'backup'}</strong>
+            </span>
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={handleForceSync}
+              className="min-h-[34px] px-3 rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-[#efe7d6] hover:border-[#c8a45c] disabled:opacity-50 cursor-pointer"
+            >
+              {syncing ? 'Sincronizando…' : 'Sincronizar'}
+            </button>
+          </div>
         </div>
 
         {activeTab === 'productos' && (

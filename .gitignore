@@ -3,3 +3,6 @@ dist/
 .env.local
 docs/catalogo/
 docs/imagenes-ia/
+
+# Local Netlify folder
+.netlify
