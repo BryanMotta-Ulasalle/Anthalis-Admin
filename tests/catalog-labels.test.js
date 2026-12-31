@@ -45,7 +45,8 @@ test('etiquetas combinables, Clásica de reserva y decisiones explícitas de la 
 
 test('hoja anterior y caché sin columnas nuevas siguen válidas; SI y NO controlan las etiquetas',()=>{
   const csv=row=>[Object.keys(row).join(','),Object.values(row).map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')].join('\n')
-  const old=parseSection('productos',csv(backup.productos[0]))[0]
+  const {premium,buchon,...legacy}=backup.productos[0]
+  const old=parseSection('productos',csv(legacy))[0]
   assert.equal(old.premium,'')
   assert.equal(old.buchon,'')
   const explicit=parseSection('productos',csv({...backup.productos[0],premium:' si ',buchon:'NO'}))[0]

@@ -6,6 +6,7 @@ import AdminIcon from './AdminIcons.jsx'
 import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import { slugifyId } from './productModel.js'
 import {
+  countCategoriesByCollection,
   createEmptyMainCategory,
   createEmptySubcategory,
   deleteOrderedRow,
@@ -25,7 +26,8 @@ const COLLECTION_SWATCH = {
 }
 
 export default function CollectionsManager({ mainCategories = [], categories = [], user, onNotify }) {
-  const [subTab, setSubTab] = useState('subcategorias')
+  const [subTab, setSubTab] = useState('colecciones')
+  const [collectionFilter, setCollectionFilter] = useState('todas')
   const [editing, setEditing] = useState(null) // { section, row, isNew, originalId }
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -36,8 +38,15 @@ export default function CollectionsManager({ mainCategories = [], categories = [
 
   const sortedMain = [...mainCategories].sort((a, b) => Number(a.orden) - Number(b.orden))
   const sortedSubs = [...categories].sort((a, b) => Number(a.orden) - Number(b.orden))
-  const activeSection = subTab === 'principales' ? 'categorias_principales' : 'categorias'
-  const activeRows = subTab === 'principales' ? sortedMain : sortedSubs
+  const activeSection = subTab === 'colecciones' ? 'categorias_principales' : 'categorias'
+  const categoryCounts = countCategoriesByCollection(sortedSubs)
+  const collectionNameById = new Map(sortedMain.map(col => [col.id, col.nombre]))
+  const visibleSubs =
+    collectionFilter === 'todas'
+      ? sortedSubs
+      : sortedSubs.filter(cat => (cat.categoria_padre || 'colecciones') === collectionFilter)
+  const activeRows = subTab === 'colecciones' ? sortedMain : sortedSubs
+  const displayRows = subTab === 'colecciones' ? sortedMain : visibleSubs
 
   async function persist(section, rows, message) {
     setSaving(true)
@@ -58,9 +67,20 @@ export default function CollectionsManager({ mainCategories = [], categories = [
     }
   }
 
-  async function handleMove(index, direction) {
-    const next = moveItem(activeRows, index, direction)
-    await persist(activeSection, next, 'Orden actualizado.')
+  async function handleMoveDisplay(displayIndex, direction) {
+    if (activeSection === 'categorias_principales' || collectionFilter === 'todas') {
+      const next = moveItem(activeRows, displayIndex, direction)
+      await persist(activeSection, next, 'Orden actualizado.')
+      return
+    }
+    const current = displayRows[displayIndex]
+    const neighbor = displayRows[displayIndex + direction]
+    if (!current || !neighbor) return
+    const fromIdx = sortedSubs.findIndex(r => r.id === current.id)
+    const toIdx = sortedSubs.findIndex(r => r.id === neighbor.id)
+    if (fromIdx < 0 || toIdx < 0) return
+    const next = reorderItem(sortedSubs, fromIdx, toIdx)
+    await persist('categorias', next, 'Orden actualizado.')
   }
 
   async function handleToggle(row) {
@@ -94,12 +114,14 @@ export default function CollectionsManager({ mainCategories = [], categories = [
   async function handleSave() {
     if (!editing) return
     try {
-      const source = editing.section === 'categorias_principales' ? sortedMain : sortedSubs
+      const isCol = editing.section === 'categorias_principales'
+      const source = isCol ? sortedMain : sortedSubs
       const next = upsertOrderedRow(editing.section, source, editing.row, editing.isNew ? '' : editing.originalId)
+      const label = isCol ? 'Colección' : 'Categoría'
       const ok = await persist(
         editing.section,
         next,
-        editing.isNew ? 'Colección creada.' : 'Colección actualizada.',
+        editing.isNew ? `${label} creada.` : `${label} actualizada.`,
       )
       if (ok) setEditing(null)
     } catch (err) {
@@ -109,12 +131,30 @@ export default function CollectionsManager({ mainCategories = [], categories = [
 
   async function handleDelete(row) {
     try {
+      const isCol = activeSection === 'categorias_principales'
       const next = deleteOrderedRow(activeSection, activeRows, row.id)
-      const ok = await persist(activeSection, next, 'Elemento eliminado.')
+      const ok = await persist(activeSection, next, isCol ? 'Colección eliminada.' : 'Categoría eliminada.')
       if (ok) setEditing(null)
     } catch (err) {
       setError(err.message || 'No se pudo eliminar.')
     }
+  }
+
+  function openNewForm(forcedParentId = '') {
+    setError('')
+    setNotice('')
+    const isCol = activeSection === 'categorias_principales'
+    const parentId =
+      forcedParentId ||
+      (collectionFilter !== 'todas' ? collectionFilter : sortedMain[0]?.id || 'colecciones')
+    setEditing({
+      section: activeSection,
+      row: isCol
+        ? createEmptyMainCategory(sortedMain)
+        : createEmptySubcategory(sortedSubs, parentId),
+      isNew: true,
+      originalId: '',
+    })
   }
 
   return (
@@ -124,54 +164,76 @@ export default function CollectionsManager({ mainCategories = [], categories = [
           <button
             type="button"
             onClick={() => {
-              setSubTab('subcategorias')
+              setSubTab('colecciones')
               setEditing(null)
             }}
             className={`min-h-[38px] px-4 rounded-full text-xs font-medium cursor-pointer transition ${
-              subTab === 'subcategorias'
+              subTab === 'colecciones'
                 ? 'bg-[#efe7d6] text-[#0c0b0a] font-semibold shadow-sm'
                 : 'text-[#b8ad98] hover:text-[#efe7d6]'
             }`}
           >
-            Colecciones ({sortedSubs.length})
+            Colecciones ({sortedMain.length})
           </button>
           <button
             type="button"
             onClick={() => {
-              setSubTab('principales')
+              setSubTab('categorias')
               setEditing(null)
             }}
             className={`min-h-[38px] px-4 rounded-full text-xs font-medium cursor-pointer transition ${
-              subTab === 'principales'
+              subTab === 'categorias'
                 ? 'bg-[#efe7d6] text-[#0c0b0a] font-semibold shadow-sm'
                 : 'text-[#b8ad98] hover:text-[#efe7d6]'
             }`}
           >
-            Principales ({sortedMain.length})
+            Categorías ({sortedSubs.length})
           </button>
         </div>
 
         <button
           type="button"
-          onClick={() => {
-            setError('')
-            setNotice('')
-            setEditing({
-              section: activeSection,
-              row:
-                activeSection === 'categorias_principales'
-                  ? createEmptyMainCategory(sortedMain)
-                  : createEmptySubcategory(sortedSubs, sortedMain[0]?.id || 'colecciones'),
-              isNew: true,
-              originalId: '',
-            })
-          }}
+          onClick={() => openNewForm()}
           className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
         >
           <AdminIcon name="plus" size={16} />
-          <span>Nueva {subTab === 'principales' ? 'categoría' : 'colección'}</span>
+          <span>Nueva {subTab === 'colecciones' ? 'colección' : 'categoría'}</span>
         </button>
       </div>
+
+      {subTab === 'categorias' && sortedMain.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCollectionFilter('todas')}
+            className={`min-h-[34px] px-3.5 rounded-full text-xs border cursor-pointer transition ${
+              collectionFilter === 'todas'
+                ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6] font-semibold'
+                : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f] hover:border-[#c8a45c]/50 hover:text-[#efe7d6]'
+            }`}
+          >
+            Todas ({sortedSubs.length})
+          </button>
+          {sortedMain.map(col => {
+            const active = collectionFilter === col.id
+            const count = categoryCounts[col.id] || 0
+            return (
+              <button
+                key={col.id}
+                type="button"
+                onClick={() => setCollectionFilter(col.id)}
+                className={`min-h-[34px] px-3.5 rounded-full text-xs border cursor-pointer transition ${
+                  active
+                    ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6] font-semibold'
+                    : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f] hover:border-[#c8a45c]/50 hover:text-[#efe7d6]'
+                }`}
+              >
+                {col.nombre} ({count})
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       {notice && (
         <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-950/40 p-3 text-xs text-emerald-200">
@@ -187,7 +249,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
       {editing && (
         <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 sm:p-5 space-y-4">
           <h3 className="admin-heading text-base text-[#e2c585]">
-            {editing.isNew ? 'Crear' : 'Editar'} {editing.section === 'categorias_principales' ? 'categoría principal' : 'colección'}
+            {editing.isNew ? 'Crear' : 'Editar'} {editing.section === 'categorias_principales' ? 'colección' : 'categoría'}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -227,9 +289,9 @@ export default function CollectionsManager({ mainCategories = [], categories = [
           {editing.section === 'categorias' && (
             <>
               <label className="block space-y-1">
-                <span className="text-xs text-[#b8ad98]">Categoría padre</span>
+                <span className="text-xs text-[#b8ad98]">Colección a la que pertenece *</span>
                 <select
-                  value={editing.row.categoria_padre || 'colecciones'}
+                  value={editing.row.categoria_padre || sortedMain[0]?.id || 'colecciones'}
                   onChange={e =>
                     setEditing(prev => ({ ...prev, row: { ...prev.row, categoria_padre: e.target.value } }))
                   }
@@ -323,8 +385,13 @@ export default function CollectionsManager({ mainCategories = [], categories = [
       )}
 
       <div className="space-y-2.5">
-        {activeRows.map((row, index) => {
-          const isVisible = (activeSection === 'categorias_principales' ? row.activo : row.visible) === 'SI'
+        {displayRows.map((row, index) => {
+          const isCollectionRow = activeSection === 'categorias_principales'
+          const isVisible = (isCollectionRow ? row.activo : row.visible) === 'SI'
+          const countInCollection = isCollectionRow ? categoryCounts[row.id] || 0 : 0
+          const parentName = !isCollectionRow
+            ? collectionNameById.get(row.categoria_padre || 'colecciones') || row.categoria_padre || 'Colecciones'
+            : ''
           return (
             <div
               key={row.id}
@@ -333,8 +400,14 @@ export default function CollectionsManager({ mainCategories = [], categories = [
               onDragOver={e => e.preventDefault()}
               onDrop={async () => {
                 if (dragIndex === null || dragIndex === index) return
-                const next = reorderItem(activeRows, dragIndex, index)
+                const fromRow = displayRows[dragIndex]
+                const toRow = displayRows[index]
                 setDragIndex(null)
+                if (!fromRow || !toRow) return
+                const fromIdx = activeRows.findIndex(item => item.id === fromRow.id)
+                const toIdx = activeRows.findIndex(item => item.id === toRow.id)
+                if (fromIdx < 0 || toIdx < 0) return
+                const next = reorderItem(activeRows, fromIdx, toIdx)
                 await persist(activeSection, next, 'Orden actualizado.')
               }}
               onDragEnd={() => setDragIndex(null)}
@@ -376,10 +449,26 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                       {row.nombre}
                     </p>
                   </div>
-                  <p className="text-[11px] text-[#8f8574] truncate font-mono mt-0.5">
-                    {row.id}
-                    {row.categoria_padre ? ` · padre: ${row.categoria_padre}` : ''}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    {isCollectionRow ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCollectionFilter(row.id)
+                          setSubTab('categorias')
+                          setEditing(null)
+                        }}
+                        className="px-2.5 py-0.5 rounded-full text-[11px] bg-[#0c0b0a] border border-[#2c271f] text-[#e2c585] hover:border-[#c8a45c]/60 cursor-pointer transition admin-num"
+                      >
+                        {countInCollection} {countInCollection === 1 ? 'categoría' : 'categorías'} →
+                      </button>
+                    ) : (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] bg-[#0c0b0a] border border-[#2c271f] text-[#b8ad98]">
+                        Colección: <strong className="text-[#e2c585] font-medium">{parentName}</strong>
+                      </span>
+                    )}
+                    <span className="text-[10px] text-[#8f8574] truncate font-mono">{row.id}</span>
+                  </div>
                 </div>
               </div>
 
@@ -388,7 +477,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                   <button
                     type="button"
                     disabled={saving || index === 0}
-                    onClick={() => handleMove(index, -1)}
+                    onClick={() => handleMoveDisplay(index, -1)}
                     aria-label="Subir"
                     className="w-9 h-9 rounded-full border border-[#2c271f] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition flex items-center justify-center"
                   >
@@ -396,8 +485,8 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                   </button>
                   <button
                     type="button"
-                    disabled={saving || index === activeRows.length - 1}
-                    onClick={() => handleMove(index, 1)}
+                    disabled={saving || index === displayRows.length - 1}
+                    onClick={() => handleMoveDisplay(index, 1)}
                     aria-label="Bajar"
                     className="w-9 h-9 rounded-full border border-[#2c271f] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition flex items-center justify-center"
                   >
@@ -439,6 +528,26 @@ export default function CollectionsManager({ mainCategories = [], categories = [
             </div>
           )
         })}
+
+        {displayRows.length === 0 && (
+          <div className="admin-card rounded-2xl p-8 text-center space-y-3">
+            <p className="text-sm text-[#b8ad98]">
+              {subTab === 'categorias' && collectionFilter !== 'todas'
+                ? `Aún no hay categorías dentro de «${collectionNameById.get(collectionFilter) || collectionFilter}».`
+                : 'No hay elementos registrados todavía.'}
+            </p>
+            {subTab === 'categorias' && collectionFilter !== 'todas' && (
+              <button
+                type="button"
+                onClick={() => openNewForm(collectionFilter)}
+                className="admin-btn-gold min-h-[40px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
+              >
+                <AdminIcon name="plus" size={15} />
+                <span>Crear categoría aquí</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )

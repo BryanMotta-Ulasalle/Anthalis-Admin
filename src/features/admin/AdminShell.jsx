@@ -17,7 +17,7 @@ import ProductsManager from './ProductsManager.jsx'
 
 const ADMIN_TABS = [
   { id: 'productos', label: 'Productos', short: 'Productos', subtitle: 'Arreglos, precios, ofertas y extras' },
-  { id: 'colecciones', label: 'Colecciones', short: 'Colecciones', subtitle: 'Categorías, orden y portadas' },
+  { id: 'colecciones', label: 'Colecciones', short: 'Colecciones', subtitle: 'Colecciones y sus categorías' },
   { id: 'carrusel', label: 'Carrusel', short: 'Carrusel', subtitle: 'Destacados de la portada' },
   { id: 'momentos', label: 'Momentos', short: 'Momentos', subtitle: 'Galería de entregas reales' },
   { id: 'portada', label: 'Portada', short: 'Portada', subtitle: 'Textos del hero e historia' },
@@ -278,6 +278,7 @@ export default function AdminShell({ user, content }) {
           {activeTab === 'productos' && (
             <ProductsManager
               products={content.productos?.rows ?? []}
+              mainCategories={content.categorias_principales?.rows ?? []}
               categories={content.categorias?.rows ?? []}
               user={user}
               onNotify={showToast}
@@ -298,6 +299,7 @@ export default function AdminShell({ user, content }) {
             <CarouselManager
               slides={content.carrusel?.rows ?? []}
               products={content.productos?.rows ?? []}
+              mainCategories={content.categorias_principales?.rows ?? []}
               categories={content.categorias?.rows ?? []}
               user={user}
               onNotify={showToast}

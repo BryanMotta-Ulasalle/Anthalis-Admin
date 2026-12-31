@@ -47,6 +47,16 @@ async function main() {
   const catalogPath = path.join(rootDir, 'src', 'config', 'catalog.json')
   const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'))
 
+  const sectionArg = process.argv.find(arg => arg.startsWith('--section='))
+  const targetSection = sectionArg ? sectionArg.slice('--section='.length).trim() : ''
+  const allSections = Object.keys(catalog)
+  if (targetSection && !allSections.includes(targetSection)) {
+    throw new Error(
+      `Sección desconocida "${targetSection}". Opciones válidas: ${allSections.join(', ')}`,
+    )
+  }
+  const sectionsToSync = targetSection ? [targetSection] : allSections
+
   const app = initializeApp({
     apiKey: env.VITE_FIREBASE_API_KEY,
     authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -77,9 +87,8 @@ async function main() {
     await signInWithEmailAndPassword(auth, email, password)
 
     const now = Date.now()
-    const sections = Object.keys(catalog)
 
-    for (const section of sections) {
+    for (const section of sectionsToSync) {
       const rows = Array.isArray(catalog[section]) ? catalog[section] : []
       await setDoc(doc(db, 'catalog', section), {
         rows,
@@ -90,11 +99,15 @@ async function main() {
 
     await setDoc(doc(db, 'catalog', '_meta'), {
       version: now,
-      sections,
+      sections: allSections,
       updatedAt: now,
     })
     console.log(`✓ catalog/_meta (version ${now})`)
-    console.log('\nMigración completada con éxito.')
+    console.log(
+      targetSection
+        ? `\nSección "${targetSection}" sincronizada con éxito.`
+        : '\nMigración completada con éxito.',
+    )
     process.exit(0)
   } finally {
     rl.close()

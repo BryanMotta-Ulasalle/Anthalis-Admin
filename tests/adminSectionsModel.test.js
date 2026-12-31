@@ -4,10 +4,12 @@ import { backup } from '../src/config/data.js'
 import { formatWhatsAppLabel } from '../src/utils/presentation.js'
 import {
   buildCatalogBackupJson,
+  countCategoriesByCollection,
   createEmptyCarouselSlide,
   createEmptyFaq,
   createEmptyMoment,
   deleteOrderedRow,
+  groupCategoriesByCollection,
   moveItem,
   reorderItem,
   updateKeyValueRows,
@@ -111,4 +113,30 @@ test('formatWhatsAppLabel formatea números peruanos y aplica respaldo si está 
   assert.equal(formatWhatsAppLabel('51984997937', 'respaldo'), '984 997 937')
   assert.equal(formatWhatsAppLabel('34611223344', 'respaldo'), '34611223344')
   assert.equal(formatWhatsAppLabel('', '984 997 937'), '984 997 937')
+})
+
+test('countCategoriesByCollection y groupCategoriesByCollection agrupan categorías por colección sin perder huérfanas', () => {
+  const collections = [
+    { id: 'eventos', nombre: 'Eventos', orden: '2' },
+    { id: 'colecciones', nombre: 'Colecciones', orden: '1' },
+  ]
+  const categories = [
+    { id: 'bodas', nombre: 'Bodas', categoria_padre: 'eventos', orden: '2' },
+    { id: 'princesa', nombre: 'Princesa', orden: '1' },
+    { id: 'suelta', nombre: 'Suelta', categoria_padre: 'inexistente', orden: '3' },
+  ]
+  assert.deepEqual(countCategoriesByCollection(categories), {
+    eventos: 1,
+    colecciones: 1,
+    inexistente: 1,
+  })
+  const groups = groupCategoriesByCollection(collections, categories)
+  assert.deepEqual(
+    groups.map(g => [g.collection.id, g.categories.map(c => c.id)]),
+    [
+      ['colecciones', ['princesa']],
+      ['eventos', ['bodas']],
+      ['otras', ['suelta']],
+    ],
+  )
 })

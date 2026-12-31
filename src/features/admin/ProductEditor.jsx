@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
 import ProductCardPreview from './ProductCardPreview.jsx'
+import { groupCategoriesByCollection } from './sectionsModel.js'
 import {
   AVAILABILITY_OPTIONS,
   COLOR_OPTIONS,
@@ -44,6 +45,7 @@ function ToggleRow({ label, hint, checked, onChange }) {
 export default function ProductEditor({
   initialProduct,
   isNew,
+  mainCategories = [],
   categories,
   user,
   saving,
@@ -105,6 +107,14 @@ export default function ProductEditor({
   const quantityEntries = parseFlowerQuantities(draft.flores_cantidades)
 
   const activeCategoryName = categories.find(c => c.id === draft.categoria)?.nombre || draft.categoria
+  const categoryGroups = useMemo(
+    () => groupCategoriesByCollection(mainCategories, categories),
+    [mainCategories, categories],
+  )
+  const additionalCategoryGroups = useMemo(
+    () => groupCategoriesByCollection(mainCategories, categories.filter(cat => cat.id !== draft.categoria)),
+    [mainCategories, categories, draft.categoria],
+  )
   const selectedSubs = new Set(
     String(draft.subcategorias || '')
       .split(/[|,]/)
@@ -384,16 +394,20 @@ export default function ProductEditor({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <label className="block space-y-1">
-                  <span className="text-xs text-[#b8ad98]">Colección principal *</span>
+                  <span className="text-xs text-[#b8ad98]">Categoría principal *</span>
                   <select
                     value={draft.categoria}
                     onChange={e => setField('categoria', e.target.value)}
                     className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                   >
-                    {categories.map(cat => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.nombre}
-                      </option>
+                    {categoryGroups.map(group => (
+                      <optgroup key={group.collection.id} label={group.collection.nombre}>
+                        {group.categories.map(cat => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.nombre}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 </label>
@@ -429,10 +443,10 @@ export default function ProductEditor({
                 </label>
               </div>
 
-              <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a]/70 p-3.5 space-y-2.5">
+              <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a]/70 p-3.5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-medium text-[#e2c585]">
-                    También mostrar en otras colecciones (opcional)
+                    También mostrar en otras categorías (opcional)
                   </span>
                   {selectedSubs.size > 0 && (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#c8a45c]/20 text-[#e2c585] admin-num">
@@ -441,32 +455,39 @@ export default function ProductEditor({
                   )}
                 </div>
                 <p className="text-[11px] text-[#8f8574] leading-relaxed">
-                  Opcional: si este arreglo también encaja en otras colecciones además de su colección principal, toca los botones para incluirlo allí.
+                  Opcional: si este arreglo también encaja en otras categorías (por ejemplo, ocasiones, eventos o tipos de arreglo) además de su categoría principal, toca los botones para incluirlo allí.
                 </p>
-                <div className="flex flex-wrap gap-2 pt-0.5">
-                  {categories
-                    .filter(cat => cat.id !== draft.categoria)
-                    .map(cat => {
-                      const active = selectedSubs.has(cat.id)
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => toggleSubcategory(cat.id)}
-                          aria-pressed={active}
-                          className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs border inline-flex items-center gap-1.5 cursor-pointer transition ${
-                            active
-                              ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6] font-semibold shadow-sm'
-                              : 'bg-[#16130f] text-[#b8ad98] border-[#2c271f] hover:border-[#c8a45c]/60 hover:text-[#efe7d6]'
-                          }`}
-                        >
-                          <span aria-hidden="true" className="text-[11px] leading-none">
-                            {active ? '✓' : '+'}
-                          </span>
-                          <span>{cat.nombre}</span>
-                        </button>
-                      )
-                    })}
+                <div className="space-y-3 pt-0.5">
+                  {additionalCategoryGroups.map(group => (
+                    <div key={group.collection.id} className="space-y-1.5">
+                      <p className="text-[10px] uppercase tracking-[0.14em] text-[#8f8574]">
+                        {group.collection.nombre}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {group.categories.map(cat => {
+                          const active = selectedSubs.has(cat.id)
+                          return (
+                            <button
+                              key={cat.id}
+                              type="button"
+                              onClick={() => toggleSubcategory(cat.id)}
+                              aria-pressed={active}
+                              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs border inline-flex items-center gap-1.5 cursor-pointer transition ${
+                                active
+                                  ? 'bg-[#efe7d6] text-[#0c0b0a] border-[#efe7d6] font-semibold shadow-sm'
+                                  : 'bg-[#16130f] text-[#b8ad98] border-[#2c271f] hover:border-[#c8a45c]/60 hover:text-[#efe7d6]'
+                              }`}
+                            >
+                              <span aria-hidden="true" className="text-[11px] leading-none">
+                                {active ? '✓' : '+'}
+                              </span>
+                              <span>{cat.nombre}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

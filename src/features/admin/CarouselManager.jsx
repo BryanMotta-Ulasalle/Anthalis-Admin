@@ -7,12 +7,13 @@ import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import {
   createEmptyCarouselSlide,
   deleteOrderedRow,
+  groupCategoriesByCollection,
   moveItem,
   reorderItem,
   upsertOrderedRow,
 } from './sectionsModel.js'
 
-export default function CarouselManager({ slides = [], products = [], categories = [], user, onNotify }) {
+export default function CarouselManager({ slides = [], products = [], mainCategories = [], categories = [], user, onNotify }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -21,6 +22,7 @@ export default function CarouselManager({ slides = [], products = [], categories
   const [error, setError] = useState('')
 
   const sorted = [...slides].sort((a, b) => Number(a.orden) - Number(b.orden))
+  const categoryGroups = groupCategoriesByCollection(mainCategories, categories)
 
   async function persist(nextRows, message) {
     setSaving(true)
@@ -132,7 +134,7 @@ export default function CarouselManager({ slides = [], products = [], categories
             </label>
 
             <label className="block space-y-1">
-              <span className="text-xs text-[#b8ad98]">O vincular a una colección</span>
+              <span className="text-xs text-[#b8ad98]">O vincular a una categoría</span>
               <select
                 value={editing.row.subcategoria_id || ''}
                 onChange={e =>
@@ -144,10 +146,14 @@ export default function CarouselManager({ slides = [], products = [], categories
                 className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
               >
                 <option value="">Ninguna</option>
-                {categories.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.nombre}
-                  </option>
+                {categoryGroups.map(group => (
+                  <optgroup key={group.collection.id} label={group.collection.nombre}>
+                    {group.categories.map(c => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </label>
@@ -160,7 +166,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                 type="text"
                 value={editing.row.titulo || ''}
                 onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, titulo: e.target.value } }))}
-                placeholder="Si se deja vacío hereda del producto/colección"
+                placeholder="Si se deja vacío hereda del producto/categoría"
                 className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
               />
             </label>
@@ -171,7 +177,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                 type="text"
                 value={editing.row.enlace || ''}
                 onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, enlace: e.target.value } }))}
-                placeholder="/colecciones?coleccion=suspiros"
+                placeholder="/colecciones?coleccion=princesa"
                 className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
               />
             </label>
@@ -291,7 +297,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                     </p>
                   </div>
                   <p className="text-[11px] text-[#8f8574] truncate mt-0.5">
-                    {slide.producto_id ? `Producto: ${slide.producto_id}` : slide.subcategoria_id ? `Colección: ${slide.subcategoria_id}` : 'Personalizada'}
+                    {slide.producto_id ? `Producto: ${slide.producto_id}` : slide.subcategoria_id ? `Categoría: ${linkedCat?.nombre || slide.subcategoria_id}` : 'Personalizada'}
                   </p>
                 </div>
               </div>

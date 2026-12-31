@@ -6,6 +6,7 @@ import { requiresQuote } from '../../utils/presentation.js'
 import { hasOffer } from '../../utils/pricing.js'
 import AdminIcon from './AdminIcons.jsx'
 import ProductEditor from './ProductEditor.jsx'
+import { groupCategoriesByCollection } from './sectionsModel.js'
 
 function safePriceCents(value) {
   if (!value) return null
@@ -35,7 +36,7 @@ const STATUS_FILTERS = [
   { id: 'cotizar', label: 'Por cotizar' },
 ]
 
-export default function ProductsManager({ products = [], categories = [], user, onNotify, onDirtyChange }) {
+export default function ProductsManager({ products = [], mainCategories = [], categories = [], user, onNotify, onDirtyChange }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('todos')
   const [status, setStatus] = useState('todos')
@@ -49,6 +50,11 @@ export default function ProductsManager({ products = [], categories = [], user, 
   const categoryNameById = useMemo(
     () => new Map(categories.map(cat => [cat.id, cat.nombre])),
     [categories],
+  )
+
+  const categoryGroups = useMemo(
+    () => groupCategoriesByCollection(mainCategories, categories),
+    [mainCategories, categories],
   )
 
   const summary = useMemo(() => summarizeAdminProducts(products), [products])
@@ -168,6 +174,7 @@ export default function ProductsManager({ products = [], categories = [], user, 
       <ProductEditor
         initialProduct={editing.product}
         isNew={editing.isNew}
+        mainCategories={mainCategories}
         categories={categories}
         user={user}
         saving={saving}
@@ -200,7 +207,7 @@ export default function ProductsManager({ products = [], categories = [], user, 
             setError('')
             setNotice('')
             setEditing({
-              product: createEmptyProduct(categories[0]?.id || 'suspiros'),
+              product: createEmptyProduct(categories[0]?.id || 'princesa'),
               isNew: true,
               originalId: '',
             })
@@ -273,13 +280,17 @@ export default function ProductsManager({ products = [], categories = [], user, 
           <select
             value={category}
             onChange={e => setCategory(e.target.value)}
-            className="admin-input min-h-[42px] rounded-full px-3.5 text-xs lg:w-44 lg:shrink-0"
+            className="admin-input min-h-[42px] rounded-full px-3.5 text-xs lg:w-48 lg:shrink-0"
           >
-            <option value="todos">Todas las colecciones</option>
-            {categories.map(cat => (
-              <option key={cat.id} value={cat.id}>
-                {cat.nombre}
-              </option>
+            <option value="todos">Todas las categorías</option>
+            {categoryGroups.map(group => (
+              <optgroup key={group.collection.id} label={group.collection.nombre}>
+                {group.categories.map(cat => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.nombre}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </div>

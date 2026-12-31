@@ -26,7 +26,8 @@ test('todos los productos producen una ficha dinámica sin mutar datos ni invent
   }
   assert.equal(JSON.stringify(backup),before)
   const original=productAttributes(product('princesa-pg2'))
-  assert.equal(original.style,'');assert.equal(original.ribbon,'');assert.equal(original.wrapping,'')
+  assert.equal(original.style,'redondo');assert.equal(original.ribbon,'rosado');assert.equal(original.wrapping,'rosado')
+  assert.equal(productAttributes(product('princesa-premium-pi1')).style,'')
   assert.equal(original.flowers.find(f=>f.id==='rosas').quantity,'20')
   assert.equal(original.flowers.find(f=>f.id==='lirios').quantityLabel,'3 flores')
 })
@@ -137,7 +138,7 @@ test('Sheets anterior sigue válido y los atributos explícitos tienen prioridad
   assert.equal(original.style,'frontal');assert.equal(original.ribbon,'blanco')
   assert.equal(original.decorations.crown.included,false);assert.equal(original.decorations.butterflies.color,'plateado')
   assert.equal(original.gifts.teddy.presentation,'separate');assert.equal(original.gifts.teddy.model,'Osito blanco')
-  const old=product('princesa-pg2'),headers=Object.keys(old)
+  const {peluche_incluido,...old}=product('princesa-pg2'),headers=Object.keys(old)
   const csv=headers.join(',')+'\n'+headers.map(key=>'"'+String(old[key]).replaceAll('"','""')+'"').join(',')
   assert.equal(parseSection('productos',csv)[0].peluche_incluido,'')
   for(const invalid of [{corona_incluida:'quizás'},{estilo_ramo:'estimado'},{peluche_presentacion:'XX'},{flores_cantidades:'Rosas: -5'}]) assert.throws(()=>validateSection('productos',[{...old,...invalid}]))

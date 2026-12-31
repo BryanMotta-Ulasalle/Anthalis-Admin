@@ -49,7 +49,7 @@ export function updateKeyValueRows(rows = [], key, value) {
 
 export function createEmptyMainCategory(existingRows = []) {
   return {
-    id: generateUniqueId('categoria', existingRows, 'categoria'),
+    id: generateUniqueId('coleccion', existingRows, 'coleccion'),
     nombre: '',
     imagen: '',
     activo: 'SI',
@@ -60,7 +60,7 @@ export function createEmptyMainCategory(existingRows = []) {
 
 export function createEmptySubcategory(existingRows = [], parentId = 'colecciones') {
   return {
-    id: generateUniqueId('coleccion', existingRows, 'coleccion'),
+    id: generateUniqueId('categoria', existingRows, 'categoria'),
     nombre: '',
     descripcion: '',
     categoria_padre: parentId || 'colecciones',
@@ -69,6 +69,45 @@ export function createEmptySubcategory(existingRows = [], parentId = 'coleccione
     orden: String(existingRows.length + 1),
     catalogo: '2027',
   }
+}
+
+export function countCategoriesByCollection(categories = []) {
+  const counts = {}
+  for (const cat of categories) {
+    const parentId = cat.categoria_padre || 'colecciones'
+    counts[parentId] = (counts[parentId] || 0) + 1
+  }
+  return counts
+}
+
+export function groupCategoriesByCollection(mainCategories = [], categories = []) {
+  const sortedMain = [...mainCategories].sort((a, b) => Number(a.orden) - Number(b.orden))
+  const sortedCats = [...categories].sort((a, b) => Number(a.orden) - Number(b.orden))
+  const byParent = new Map()
+  const knownIds = new Set(sortedMain.map(col => col.id))
+
+  for (const cat of sortedCats) {
+    const parentId = cat.categoria_padre || 'colecciones'
+    const key = knownIds.has(parentId) ? parentId : 'otras'
+    if (!byParent.has(key)) byParent.set(key, [])
+    byParent.get(key).push(cat)
+  }
+
+  const groups = sortedMain
+    .map(collection => ({
+      collection,
+      categories: byParent.get(collection.id) || [],
+    }))
+    .filter(group => group.categories.length > 0)
+
+  if (byParent.has('otras')) {
+    groups.push({
+      collection: { id: 'otras', nombre: 'Otras categorías' },
+      categories: byParent.get('otras'),
+    })
+  }
+
+  return groups
 }
 
 export function createEmptyCarouselSlide(existingRows = []) {
