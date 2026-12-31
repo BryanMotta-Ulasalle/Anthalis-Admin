@@ -1,0 +1,251 @@
+import { useState } from 'react'
+import { imageFor } from '../../config/data.js'
+import { saveSectionToFirestore } from '../../lib/catalogStore.js'
+import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
+import {
+  createEmptyMoment,
+  deleteOrderedRow,
+  moveItem,
+  upsertOrderedRow,
+} from './sectionsModel.js'
+
+export default function MomentsManager({ moments = [], user }) {
+  const [editing, setEditing] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+
+  const sorted = [...moments].sort((a, b) => Number(a.orden) - Number(b.orden))
+
+  async function persist(nextRows, message) {
+    setSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      await saveSectionToFirestore('momentos', nextRows)
+      setNotice(message)
+      return true
+    } catch (err) {
+      setError(err.message || 'No se pudo guardar Momentos.')
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleUpload(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !editing) return
+    setUploading(true)
+    setError('')
+    try {
+      const url = await uploadImageToCloudinary(file, {
+        folder: 'anthalis/momentos',
+        getIdToken: () => user.getIdToken(),
+      })
+      setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: url } }))
+    } catch (err) {
+      setError(err.message || 'No se pudo subir la foto.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  async function handleSave() {
+    if (!editing) return
+    try {
+      const next = upsertOrderedRow('momentos', sorted, editing.row, editing.isNew ? '' : editing.originalId)
+      const ok = await persist(next, editing.isNew ? 'Momento publicado.' : 'Momento actualizado.')
+      if (ok) setEditing(null)
+    } catch (err) {
+      setError(err.message || 'Completa la fotografía y descripción.')
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-serif text-[#e2c585]">Galería de Momentos</h2>
+          <p className="text-xs text-[#b8ad98]">Sube fotos reales de entregas directo desde el celular.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setError('')
+            setNotice('')
+            setEditing({ row: createEmptyMoment(sorted), isNew: true, originalId: '' })
+          }}
+          className="min-h-[44px] px-4 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-xs font-semibold cursor-pointer"
+        >
+          + Subir momento
+        </button>
+      </div>
+
+      {notice && (
+        <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-950/40 p-3 text-xs text-emerald-200">
+          {notice}
+        </div>
+      )}
+      {error && (
+        <div role="alert" className="rounded-xl border border-red-500/40 bg-red-950/40 p-3 text-xs text-red-200">
+          {error}
+        </div>
+      )}
+
+      {editing && (
+        <div className="rounded-2xl border border-[#c8a45c]/50 bg-[#16130f] p-4 sm:p-5 space-y-4">
+          <h3 className="font-serif text-base text-[#e2c585]">
+            {editing.isNew ? 'Nuevo momento de entrega' : 'Editar momento'}
+          </h3>
+
+          <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a] p-3.5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-[#e2c585]">Fotografía *</span>
+              <label className="min-h-[40px] px-3.5 rounded-xl border border-[#c8a45c] text-xs font-semibold text-[#e2c585] inline-flex items-center cursor-pointer">
+                {uploading ? 'Subiendo foto…' : 'Elegir o tomar foto'}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  onChange={handleUpload}
+                  disabled={uploading}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            {editing.row.imagen && (
+              <img
+                src={imageFor(editing.row.imagen)}
+                alt="Vista previa"
+                className="w-36 h-36 rounded-xl object-cover border border-[#2c271f]"
+              />
+            )}
+            <input
+              type="text"
+              value={editing.row.imagen}
+              onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: e.target.value } }))}
+              placeholder="Clave local (ej. momento-01) o URL de Cloudinary"
+              className="w-full min-h-[40px] rounded-xl bg-[#16130f] border border-[#2c271f] px-3 text-xs text-[#efe7d6]"
+            />
+          </div>
+
+          <label className="block space-y-1">
+            <span className="text-xs text-[#b8ad98]">Descripción de la entrega *</span>
+            <textarea
+              rows={2}
+              maxLength={300}
+              value={editing.row.descripcion}
+              onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))}
+              placeholder="Ej. Ramo de rosas rojas entregado por aniversario."
+              className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6]"
+            />
+          </label>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            {!editing.isNew ? (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={async () => {
+                  const next = deleteOrderedRow('momentos', sorted, editing.row.id)
+                  const ok = await persist(next, 'Momento eliminado.')
+                  if (ok) setEditing(null)
+                }}
+                className="min-h-[42px] px-3.5 rounded-xl border border-red-500/40 text-xs text-red-300 cursor-pointer"
+              >
+                Eliminar
+              </button>
+            ) : (
+              <span />
+            )}
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="min-h-[42px] px-4 rounded-xl border border-[#2c271f] text-xs text-[#b8ad98] cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={saving || uploading}
+                onClick={handleSave}
+                className="min-h-[42px] px-5 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-xs font-semibold text-[#e2c585] cursor-pointer"
+              >
+                {saving ? 'Guardando…' : 'Guardar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {sorted.map((item, index) => (
+          <article
+            key={item.id}
+            className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-3 flex gap-3 items-start"
+          >
+            <img
+              src={imageFor(item.imagen)}
+              alt={item.descripcion}
+              className="w-20 h-20 rounded-xl object-cover bg-[#0c0b0a] border border-[#2c271f] shrink-0"
+            />
+            <div className="flex-1 min-w-0 space-y-2">
+              <p className="text-xs text-[#efe7d6] line-clamp-2">
+                <strong className="text-[#c8a45c]">{item.orden}.</strong> {item.descripcion}
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={saving || index === 0}
+                  onClick={() => persist(moveItem(sorted, index, -1), 'Orden actualizado.')}
+                  className="min-w-[34px] min-h-[34px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs disabled:opacity-30 cursor-pointer"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  disabled={saving || index === sorted.length - 1}
+                  onClick={() => persist(moveItem(sorted, index, 1), 'Orden actualizado.')}
+                  className="min-w-[34px] min-h-[34px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs disabled:opacity-30 cursor-pointer"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() =>
+                    persist(
+                      sorted.map(m => (m.id === item.id ? { ...m, visible: m.visible === 'SI' ? 'NO' : 'SI' } : m)),
+                      'Visibilidad actualizada.',
+                    )
+                  }
+                  className={`min-h-[34px] px-2.5 rounded-lg text-[11px] border cursor-pointer ${
+                    item.visible === 'SI'
+                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+                      : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574]'
+                  }`}
+                >
+                  {item.visible === 'SI' ? 'Visible' : 'Oculto'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('')
+                    setNotice('')
+                    setEditing({ row: item, isNew: false, originalId: item.id })
+                  }}
+                  className="min-h-[34px] px-3 rounded-lg border border-[#c8a45c]/70 text-xs text-[#e2c585] cursor-pointer"
+                >
+                  Editar
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}

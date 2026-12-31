@@ -1,29 +1,25 @@
 import { useState } from 'react'
 import { navigate } from '../../utils/navigation.js'
 import { logoutAdmin } from './auth.js'
+import BusinessFaqManager from './BusinessFaqManager.jsx'
+import CarouselManager from './CarouselManager.jsx'
+import CollectionsManager from './CollectionsManager.jsx'
+import HomeEditor from './HomeEditor.jsx'
+import MomentsManager from './MomentsManager.jsx'
 import ProductsManager from './ProductsManager.jsx'
 
 const ADMIN_TABS = [
-  { id: 'productos', label: 'Productos', description: 'Arreglos, precios, ofertas, flores y personalización.' },
-  { id: 'colecciones', label: 'Colecciones', description: 'Categorías principales, subcategorías y orden visual.' },
-  { id: 'carrusel', label: 'Carrusel', description: 'Diapositivas destacadas en la portada.' },
-  { id: 'momentos', label: 'Momentos', description: 'Galería de entregas con subida directa de fotos.' },
-  { id: 'portada', label: 'Portada', description: 'Textos principales del hero e historia.' },
-  { id: 'negocio', label: 'Negocio y FAQ', description: 'WhatsApp, dirección, información y preguntas frecuentes.' },
+  { id: 'productos', label: 'Productos' },
+  { id: 'colecciones', label: 'Colecciones' },
+  { id: 'carrusel', label: 'Carrusel' },
+  { id: 'momentos', label: 'Momentos' },
+  { id: 'portada', label: 'Portada' },
+  { id: 'negocio', label: 'Negocio y FAQ' },
 ]
 
 export default function AdminShell({ user, content }) {
   const [activeTab, setActiveTab] = useState('productos')
   const currentTab = ADMIN_TABS.find(tab => tab.id === activeTab) ?? ADMIN_TABS[0]
-
-  const counts = {
-    productos: content.productos?.rows?.length ?? 0,
-    colecciones: (content.categorias?.rows?.length ?? 0) + (content.categorias_principales?.rows?.length ?? 0),
-    carrusel: content.carrusel?.rows?.length ?? 0,
-    momentos: content.momentos?.rows?.length ?? 0,
-    portada: content.portada?.rows?.length ?? 0,
-    negocio: (content.negocio?.rows?.length ?? 0) + (content.preguntas?.rows?.length ?? 0),
-  }
 
   return (
     <div className="min-h-screen bg-[#0c0b0a] text-[#efe7d6] flex flex-col">
@@ -58,36 +54,52 @@ export default function AdminShell({ user, content }) {
 
       {/* Contenido principal */}
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-24 space-y-5">
-        <div className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <p className="text-xs text-[#c8a45c]">Sesión conectada</p>
-            <p className="text-sm font-medium text-[#efe7d6] break-all">{user?.email}</p>
-          </div>
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="px-2.5 py-1 rounded-full bg-[#0c0b0a] border border-[#2c271f] text-[#b8ad98]">
-              Fuente: <strong className="text-[#e2c585]">{content.productos?.source || 'backup'}</strong>
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-[#0c0b0a] border border-[#2c271f] text-[#b8ad98]">
-              Registros en {currentTab.label.toLowerCase()}:{' '}
-              <strong className="text-[#efe7d6] tabular-nums">{counts[activeTab]}</strong>
-            </span>
-          </div>
+        <div className="rounded-2xl border border-[#2c271f] bg-[#16130f] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-[#b8ad98] truncate">
+            Sesión: <strong className="text-[#efe7d6]">{user?.email}</strong>
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-[#0c0b0a] border border-[#2c271f] text-[#b8ad98]">
+            Fuente: <strong className="text-[#e2c585]">{content.productos?.source || 'backup'}</strong>
+          </span>
         </div>
 
-        {activeTab === 'productos' ? (
+        {activeTab === 'productos' && (
           <ProductsManager
             products={content.productos?.rows ?? []}
             categories={content.categorias?.rows ?? []}
             user={user}
           />
-        ) : (
-          <section className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-5 space-y-2">
-            <h2 className="text-lg font-serif text-[#e2c585]">{currentTab.label}</h2>
-            <p className="text-sm text-[#b8ad98]">{currentTab.description}</p>
-            <p className="text-xs text-[#8f8574] pt-2">
-              Módulo listo para conectar el editor interactivo en el siguiente paso.
-            </p>
-          </section>
+        )}
+
+        {activeTab === 'colecciones' && (
+          <CollectionsManager
+            mainCategories={content.categorias_principales?.rows ?? []}
+            categories={content.categorias?.rows ?? []}
+            user={user}
+          />
+        )}
+
+        {activeTab === 'carrusel' && (
+          <CarouselManager
+            slides={content.carrusel?.rows ?? []}
+            products={content.productos?.rows ?? []}
+            categories={content.categorias?.rows ?? []}
+            user={user}
+          />
+        )}
+
+        {activeTab === 'momentos' && (
+          <MomentsManager moments={content.momentos?.rows ?? []} user={user} />
+        )}
+
+        {activeTab === 'portada' && <HomeEditor rows={content.portada?.rows ?? []} />}
+
+        {activeTab === 'negocio' && (
+          <BusinessFaqManager
+            businessRows={content.negocio?.rows ?? []}
+            infoRows={content.informacion?.rows ?? []}
+            faqRows={content.preguntas?.rows ?? []}
+          />
         )}
       </main>
 

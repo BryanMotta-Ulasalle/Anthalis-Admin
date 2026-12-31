@@ -1,0 +1,63 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { backup } from '../src/config/data.js'
+import {
+  createEmptyCarouselSlide,
+  createEmptyFaq,
+  createEmptyMoment,
+  deleteOrderedRow,
+  moveItem,
+  updateKeyValueRows,
+  upsertOrderedRow,
+} from '../src/features/admin/sectionsModel.js'
+
+test('moveItem reordena elementos y actualiza la columna orden', () => {
+  const items = [
+    { id: 'a', orden: '1' },
+    { id: 'b', orden: '2' },
+    { id: 'c', orden: '3' },
+  ]
+  const moved = moveItem(items, 0, 1)
+  assert.deepEqual(
+    moved.map(i => [i.id, i.orden]),
+    [
+      ['b', '1'],
+      ['a', '2'],
+      ['c', '3'],
+    ],
+  )
+})
+
+test('updateKeyValueRows actualiza el valor sin mutar la lista original', () => {
+  const next = updateKeyValueRows(backup.negocio, 'nombre', 'Anthalis Arequipa')
+  assert.equal(next.find(r => r.clave === 'nombre').valor, 'Anthalis Arequipa')
+  assert.equal(backup.negocio.find(r => r.clave === 'nombre').valor, 'Anthalis')
+})
+
+test('upsertOrderedRow y deleteOrderedRow funcionan para momentos, carrusel y preguntas', () => {
+  const momentDraft = {
+    ...createEmptyMoment(backup.momentos),
+    descripcion: 'Entrega especial en Cayma.',
+    imagen: 'https://res.cloudinary.com/tuxmupfv/image/upload/v1/anthalis/momentos/test.webp',
+  }
+  const momentsNext = upsertOrderedRow('momentos', backup.momentos, momentDraft)
+  assert.equal(momentsNext.length, backup.momentos.length + 1)
+  const momentsAfterDelete = deleteOrderedRow('momentos', momentsNext, momentDraft.id)
+  assert.equal(momentsAfterDelete.length, backup.momentos.length)
+
+  const slideDraft = {
+    ...createEmptyCarouselSlide(backup.carrusel),
+    titulo: 'Ramo de temporada',
+    producto_id: backup.productos[0].id,
+  }
+  const slidesNext = upsertOrderedRow('carrusel', backup.carrusel, slideDraft)
+  assert.equal(slidesNext.length, backup.carrusel.length + 1)
+
+  const faqDraft = {
+    ...createEmptyFaq(backup.preguntas),
+    pregunta: '¿Hacen entregas el mismo día?',
+    respuesta: 'Sí, coordinando por WhatsApp según disponibilidad.',
+  }
+  const faqsNext = upsertOrderedRow('preguntas', backup.preguntas, faqDraft)
+  assert.equal(faqsNext.length, backup.preguntas.length + 1)
+})
