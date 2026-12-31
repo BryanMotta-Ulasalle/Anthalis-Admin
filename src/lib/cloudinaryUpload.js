@@ -52,15 +52,44 @@ export async function compressImageToWebp(file, { maxSize = 1254, quality = 0.86
   return new File([blob], `${baseName}.webp`, { type: 'image/webp' })
 }
 
+async function requestUploadSignature({ folder, idToken, signEndpoint, fetcher }) {
+  const endpoints = signEndpoint
+    ? [signEndpoint]
+    : ['/api/cloudinary-sign', '/.netlify/functions/cloudinary-sign']
+
+  let lastError = 'No se pudo autorizar la subida de imagen'
+  for (const endpoint of endpoints) {
+    const response = await fetcher(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify({ folder }),
+    })
+    const contentType = response.headers?.get?.('content-type') || ''
+    if (response.status === 404 || (!contentType.includes('application/json') && response.ok)) {
+      continue
+    }
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      throw new Error(data.error || lastError)
+    }
+    return data
+  }
+  throw new Error(lastError)
+}
+
 /**
- * Solicita una firma temporal a la Netlify Function y sube la imagen directo a Cloudinary.
+ * Solicita una firma temporal a la función serverless (Cloudflare Pages o Netlify)
+ * y sube la imagen directo a Cloudinary.
  */
 export async function uploadImageToCloudinary(
   file,
   {
     folder = 'anthalis/productos',
     getIdToken,
-    signEndpoint = '/.netlify/functions/cloudinary-sign',
+    signEndpoint = '',
     fetcher = fetch,
   } = {},
 ) {
@@ -72,19 +101,7 @@ export async function uploadImageToCloudinary(
   const idToken = await getIdToken()
   if (!idToken) throw new Error('Tu sesión expiró; vuelve a iniciar sesión')
 
-  const signResponse = await fetcher(signEndpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${idToken}`,
-    },
-    body: JSON.stringify({ folder }),
-  })
-
-  const signData = await signResponse.json().catch(() => ({}))
-  if (!signResponse.ok) {
-    throw new Error(signData.error || 'No se pudo autorizar la subida de imagen')
-  }
+  const signData = await requestUploadSignature({ folder, idToken, signEndpoint, fetcher })
 
   const formData = new FormData()
   formData.append('file', prepared)

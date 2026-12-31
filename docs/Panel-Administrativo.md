@@ -27,7 +27,18 @@ Panel móvil-first integrado en el mismo proyecto React + Vite + Tailwind v4 con
 - **Frontend + Firestore + subida a Cloudinary:** `npx netlify dev` → abrir `http://localhost:8888/admin`.
 - **Migración inicial de `catalog.json` a Firestore:** `npm run migrate`.
 
-## Despliegue en Netlify (checklist)
+## Despliegue en Cloudflare Pages (recomendado)
+
+1. Entra a **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**.
+2. Selecciona el repositorio `Anthalis-Admin` (rama `main`):
+   - **Framework preset:** `Vite`
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+3. En **Settings → Environment variables** (Production y Preview), agrega las 10 variables de [`.env.example`](../.env.example). Marca `CLOUDINARY_API_SECRET` como *Secret* (las `VITE_*` pueden quedar normales).
+4. La función [functions/api/cloudinary-sign.js](../functions/api/cloudinary-sign.js) y las rutas SPA de [public/_redirects](../public/_redirects) se activan automáticamente.
+5. En **Firebase Console → Authentication → Configuración → Dominios autorizados**, agrega tu dominio `*.pages.dev` (y tu dominio propio si lo conectas).
+
+## Despliegue alternativo en Netlify
 
 1. Conecta el repositorio `Anthalis-Admin` en Netlify (build `npm run build`, publish `dist`, functions `netlify/functions`).
 2. En **Site configuration → Environment variables**, agrega todas las variables de [`.env.example`](../.env.example):
