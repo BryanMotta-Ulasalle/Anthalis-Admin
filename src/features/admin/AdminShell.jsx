@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { navigate } from '../../utils/navigation.js'
 import { logoutAdmin } from './auth.js'
+import ProductsManager from './ProductsManager.jsx'
 
 const ADMIN_TABS = [
   { id: 'productos', label: 'Productos', description: 'Arreglos, precios, ofertas, flores y personalización.' },
@@ -73,13 +74,21 @@ export default function AdminShell({ user, content }) {
           </div>
         </div>
 
-        <section className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-5 space-y-2">
-          <h2 className="text-lg font-serif text-[#e2c585]">{currentTab.label}</h2>
-          <p className="text-sm text-[#b8ad98]">{currentTab.description}</p>
-          <p className="text-xs text-[#8f8574] pt-2">
-            Módulo listo para conectar el editor interactivo en el siguiente paso.
-          </p>
-        </section>
+        {activeTab === 'productos' ? (
+          <ProductsManager
+            products={content.productos?.rows ?? []}
+            categories={content.categorias?.rows ?? []}
+            user={user}
+          />
+        ) : (
+          <section className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-5 space-y-2">
+            <h2 className="text-lg font-serif text-[#e2c585]">{currentTab.label}</h2>
+            <p className="text-sm text-[#b8ad98]">{currentTab.description}</p>
+            <p className="text-xs text-[#8f8574] pt-2">
+              Módulo listo para conectar el editor interactivo en el siguiente paso.
+            </p>
+          </section>
+        )}
       </main>
 
       {/* Navegación inferior fija en móvil */}

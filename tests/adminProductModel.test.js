@@ -1,0 +1,76 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { backup } from '../src/config/data.js'
+import {
+  createEmptyProduct,
+  deleteProduct,
+  filterAdminProducts,
+  generateUniqueProductId,
+  parseFlowerQuantities,
+  parseFlowersAndColors,
+  serializeFlowerQuantities,
+  serializeFlowersAndColors,
+  slugifyId,
+  toggleProductFlag,
+  upsertProduct,
+} from '../src/features/admin/productModel.js'
+
+test('slugifyId y generateUniqueProductId generan slugs limpios y únicos', () => {
+  assert.equal(slugifyId('Suspiros · 05 (Edición)'), 'suspiros-05-edicion')
+  const id = generateUniqueProductId('Suspiros 01', [{ id: 'suspiros-01' }, { id: 'suspiros-01-2' }])
+  assert.equal(id, 'suspiros-01-3')
+})
+
+test('parseFlowersAndColors y serializeFlowersAndColors mantienen formato de Sheets', () => {
+  const parsed = parseFlowersAndColors('Rosas: rojo, blanco | Tulipanes')
+  assert.deepEqual(parsed, [
+    { flower: 'Rosas', colors: ['rojo', 'blanco'] },
+    { flower: 'Tulipanes', colors: [] },
+  ])
+  assert.equal(serializeFlowersAndColors(parsed), 'Rosas: rojo, blanco | Tulipanes')
+})
+
+test('parseFlowerQuantities y serializeFlowerQuantities mantienen formato válido', () => {
+  const parsed = parseFlowerQuantities('Rosas: 12 unidades | Lirios: 3 flores')
+  assert.deepEqual(parsed, [
+    { flower: 'Rosas', amount: '12 unidades' },
+    { flower: 'Lirios', amount: '3 flores' },
+  ])
+  assert.equal(serializeFlowerQuantities(parsed), 'Rosas: 12 unidades | Lirios: 3 flores')
+})
+
+test('upsertProduct crea, edita, valida y deleteProduct elimina sin mutar', () => {
+  const base = backup.productos.slice(0, 3)
+  const draft = {
+    ...createEmptyProduct('suspiros'),
+    nombre: 'Ramo Prueba Admin',
+    precio: '120.00',
+    flores_y_colores: 'Rosas: rojo',
+  }
+
+  const created = upsertProduct(base, draft)
+  assert.equal(created.length, 4)
+  assert.equal(created[0].id, 'ramo-prueba-admin')
+
+  const edited = upsertProduct(created, { ...created[0], precio: '135.00', en_oferta: 'SI', precio_oferta: '115.00' }, created[0].id)
+  assert.equal(edited[0].precio, '135.00')
+  assert.equal(edited[0].precio_oferta, '115.00')
+
+  const toggled = toggleProductFlag(edited, edited[0].id, 'visible')
+  assert.equal(toggled[0].visible, 'NO')
+
+  const removed = deleteProduct(toggled, edited[0].id)
+  assert.equal(removed.length, 3)
+})
+
+test('filterAdminProducts filtra por texto, colección y estado', () => {
+  const rows = [
+    { ...createEmptyProduct('suspiros'), id: 'a', nombre: 'Suspiros Rojo', visible: 'SI', disponible: 'SI', en_oferta: 'SI' },
+    { ...createEmptyProduct('reyna'), id: 'b', nombre: 'Reyna Blanco', visible: 'NO', disponible: 'NO', en_oferta: 'NO' },
+  ]
+
+  assert.equal(filterAdminProducts(rows, { query: 'rojo' }).length, 1)
+  assert.equal(filterAdminProducts(rows, { category: 'reyna' }).length, 1)
+  assert.equal(filterAdminProducts(rows, { status: 'ocultos' }).length, 1)
+  assert.equal(filterAdminProducts(rows, { status: 'oferta' }).length, 1)
+})
