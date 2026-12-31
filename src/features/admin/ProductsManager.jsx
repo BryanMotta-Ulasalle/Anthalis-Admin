@@ -259,13 +259,20 @@ export default function ProductsManager({ products = [], categories = [], user, 
       {/* Buscador y filtros */}
       <div className="admin-card rounded-2xl p-3.5 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <input
-            type="search"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="Buscar por nombre, flor o código..."
-            className="admin-input sm:col-span-2 min-h-[44px] rounded-xl px-3.5 text-sm"
-          />
+          <div className="relative sm:col-span-2">
+            <AdminIcon
+              name="search"
+              size={16}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8f8574] pointer-events-none"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Buscar por nombre, flor o código..."
+              className="admin-input w-full min-h-[44px] rounded-xl pl-10 pr-3.5 text-sm"
+            />
+          </div>
           <select
             value={category}
             onChange={e => setCategory(e.target.value)}
@@ -337,7 +344,9 @@ export default function ProductsManager({ products = [], categories = [], user, 
           return (
             <article
               key={product.id}
-              className="admin-card admin-card-interactive rounded-2xl p-3.5 flex gap-3.5 items-start"
+              className={`admin-card admin-card-interactive rounded-2xl p-3.5 flex gap-3.5 items-start ${
+                offer || inlinePrice?.id === product.id ? '!border-[#c8a45c]/70' : ''
+              }`}
             >
               <img
                 src={imageFor(product.imagen)}
@@ -460,35 +469,55 @@ export default function ProductsManager({ products = [], categories = [], user, 
                 </div>
 
                 {inlinePrice?.id === product.id && (
-                  <div className="mt-2 rounded-xl border border-[#c8a45c]/40 bg-[#0c0b0a] p-2.5 space-y-2 text-xs">
-                    <label className="inline-flex items-center gap-2 text-[#b8ad98] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={inlinePrice.consultar_precio === 'SI'}
-                        onChange={e =>
-                          setInlinePrice(prev => ({
-                            ...prev,
-                            consultar_precio: e.target.checked ? 'SI' : 'NO',
-                            en_oferta: e.target.checked ? 'NO' : prev.en_oferta,
-                            precio_oferta: e.target.checked ? '' : prev.precio_oferta,
-                          }))
-                        }
-                        className="w-4 h-4 accent-[#c8a45c]"
-                      />
-                      <span>Por cotizar</span>
-                    </label>
+                  <div className="mt-2 rounded-xl border border-[#c8a45c]/45 bg-[#0c0b0a] p-3 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[#e2c585]">Edición rápida de precio</span>
+                      <label className="inline-flex items-center gap-1.5 text-[11px] text-[#b8ad98] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={inlinePrice.consultar_precio === 'SI'}
+                          onChange={e =>
+                            setInlinePrice(prev => ({
+                              ...prev,
+                              consultar_precio: e.target.checked ? 'SI' : 'NO',
+                              en_oferta: e.target.checked ? 'NO' : prev.en_oferta,
+                              precio_oferta: e.target.checked ? '' : prev.precio_oferta,
+                            }))
+                          }
+                          className="w-3.5 h-3.5 accent-[#c8a45c]"
+                        />
+                        <span>Por cotizar</span>
+                      </label>
+                    </div>
 
                     {inlinePrice.consultar_precio !== 'SI' && (
                       <div className="space-y-2">
-                        <input
-                          type="text"
-                          inputMode="decimal"
-                          value={inlinePrice.precio}
-                          onChange={e => setInlinePrice(prev => ({ ...prev, precio: e.target.value }))}
-                          placeholder="Precio normal (ej. 90.00)"
-                          className="w-full min-h-[38px] rounded-lg bg-[#16130f] border border-[#2c271f] px-2.5 text-xs text-[#efe7d6] tabular-nums"
-                        />
-                        <label className="inline-flex items-center gap-2 text-[#b8ad98] cursor-pointer">
+                        <div className="grid grid-cols-2 gap-2">
+                          <label className="block space-y-1">
+                            <span className="text-[10px] text-[#8f8574]">Normal (S/)</span>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              value={inlinePrice.precio}
+                              onChange={e => setInlinePrice(prev => ({ ...prev, precio: e.target.value }))}
+                              placeholder="90.00"
+                              className="admin-input w-full min-h-[38px] rounded-lg px-2.5 text-xs admin-num"
+                            />
+                          </label>
+                          <label className="block space-y-1">
+                            <span className="text-[10px] text-[#8f8574]">Oferta (S/)</span>
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              disabled={inlinePrice.en_oferta !== 'SI'}
+                              value={inlinePrice.precio_oferta}
+                              onChange={e => setInlinePrice(prev => ({ ...prev, precio_oferta: e.target.value }))}
+                              placeholder="75.00"
+                              className="admin-input w-full min-h-[38px] rounded-lg px-2.5 text-xs admin-num disabled:opacity-40"
+                            />
+                          </label>
+                        </div>
+                        <label className="inline-flex items-center gap-2 text-[11px] text-[#b8ad98] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={inlinePrice.en_oferta === 'SI'}
@@ -499,28 +528,18 @@ export default function ProductsManager({ products = [], categories = [], user, 
                                 precio_oferta: e.target.checked ? prev.precio_oferta : '',
                               }))
                             }
-                            className="w-4 h-4 accent-[#c8a45c]"
+                            className="w-3.5 h-3.5 accent-[#c8a45c]"
                           />
-                          <span>En oferta</span>
+                          <span>Activar oferta</span>
                         </label>
-                        {inlinePrice.en_oferta === 'SI' && (
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={inlinePrice.precio_oferta}
-                            onChange={e => setInlinePrice(prev => ({ ...prev, precio_oferta: e.target.value }))}
-                            placeholder="Precio de oferta (ej. 75.00)"
-                            className="w-full min-h-[38px] rounded-lg bg-[#16130f] border border-[#c8a45c]/60 px-2.5 text-xs text-[#efe7d6] tabular-nums"
-                          />
-                        )}
                       </div>
                     )}
 
-                    <div className="flex justify-end gap-1.5 pt-1">
+                    <div className="flex justify-end gap-2 pt-0.5">
                       <button
                         type="button"
                         onClick={() => setInlinePrice(null)}
-                        className="min-h-[34px] px-2.5 rounded-lg border border-[#2c271f] text-[11px] text-[#b8ad98] cursor-pointer"
+                        className="min-h-[34px] px-3 rounded-full border border-[#2c271f] text-[11px] text-[#b8ad98] hover:text-[#efe7d6] cursor-pointer"
                       >
                         Cancelar
                       </button>
@@ -528,7 +547,7 @@ export default function ProductsManager({ products = [], categories = [], user, 
                         type="button"
                         disabled={saving}
                         onClick={handleSaveInlinePrice}
-                        className="min-h-[34px] px-3 rounded-lg bg-[#16130f] border border-[#c8a45c] text-[11px] font-semibold text-[#e2c585] cursor-pointer disabled:opacity-50"
+                        className="admin-pill-save min-h-[34px] px-4 rounded-full text-[11px] cursor-pointer"
                       >
                         Guardar
                       </button>
@@ -542,7 +561,7 @@ export default function ProductsManager({ products = [], categories = [], user, 
       </div>
 
       {filtered.length === 0 && (
-        <div className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-8 text-center text-sm text-[#b8ad98]">
+        <div className="admin-card rounded-2xl p-8 text-center text-sm text-[#b8ad98]">
           No hay arreglos que coincidan con los filtros actuales.
         </div>
       )}

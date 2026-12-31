@@ -75,13 +75,13 @@ export default function HomeEditor({ rows = [], onNotify, onDirtyChange }) {
   return (
     <div className="space-y-5">
       {/* Vista previa del Hero */}
-      <div className="admin-card rounded-2xl p-6 text-center space-y-2.5 !border-[#c8a45c]/30">
-        <p className="text-[10px] uppercase tracking-[0.22em] text-[#c8a45c]">
+      <div className="admin-hero-spotlight rounded-2xl p-6 sm:p-8 text-center space-y-2.5">
+        <p className="text-[10px] uppercase tracking-[0.24em] text-[#c8a45c]">
           {map.etiqueta || 'ANTHALIS · FLORERÍA EN AREQUIPA'}
         </p>
-        <h2 className="admin-heading text-2xl sm:text-3xl text-[#efe7d6]">
+        <h2 className="admin-heading text-3xl sm:text-4xl text-[#efe7d6]">
           {map.titulo || 'Nuestros'}{' '}
-          <span className="admin-script text-3xl sm:text-4xl text-[#e2c585]">{map.acento || 'trabajos'}</span>
+          <span className="admin-script text-4xl sm:text-5xl text-[#e2c585]">{map.acento || 'trabajos'}</span>
         </h2>
         <p className="text-xs text-[#b8ad98] max-w-md mx-auto leading-relaxed">
           {map.descripcion}
@@ -125,7 +125,7 @@ export default function HomeEditor({ rows = [], onNotify, onDirtyChange }) {
                     maxLength={max}
                     value={row.valor}
                     onChange={e => setDraft(prev => updateKeyValueRows(prev, row.clave, e.target.value))}
-                    className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6] focus:outline-none focus:border-[#c8a45c]"
+                    className="admin-input w-full rounded-xl p-3 text-sm"
                   />
                 ) : (
                   <input
@@ -133,7 +133,7 @@ export default function HomeEditor({ rows = [], onNotify, onDirtyChange }) {
                     maxLength={max}
                     value={row.valor}
                     onChange={e => setDraft(prev => updateKeyValueRows(prev, row.clave, e.target.value))}
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] focus:outline-none focus:border-[#c8a45c]"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                   />
                 )}
               </label>

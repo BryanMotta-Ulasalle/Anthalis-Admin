@@ -138,7 +138,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
             e.preventDefault()
             void persist('negocio', businessDraft, 'Datos del negocio guardados.')
           }}
-          className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-4 sm:p-5 space-y-4"
+          className="admin-card rounded-2xl p-4 sm:p-5 space-y-4"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {businessDraft.map(row => {
@@ -153,14 +153,14 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
                       rows={2}
                       value={row.valor}
                       onChange={e => setBusinessDraft(prev => updateKeyValueRows(prev, row.clave, e.target.value))}
-                      className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6]"
+                      className="admin-input w-full rounded-xl p-3 text-sm"
                     />
                   ) : (
                     <input
                       type="text"
                       value={row.valor}
                       onChange={e => setBusinessDraft(prev => updateKeyValueRows(prev, row.clave, e.target.value))}
-                      className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                      className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                     />
                   )}
                 </label>
@@ -203,7 +203,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
             e.preventDefault()
             void persist('informacion', infoDraft, 'Bloques informativos guardados.')
           }}
-          className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-4 sm:p-5 space-y-4"
+          className="admin-card rounded-2xl p-4 sm:p-5 space-y-4"
         >
           {infoDraft.map(row => (
             <label key={row.clave} className="block space-y-1">
@@ -213,7 +213,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
                 rows={3}
                 value={row.valor}
                 onChange={e => setInfoDraft(prev => updateKeyValueRows(prev, row.clave, e.target.value))}
-                className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6]"
+                className="admin-input w-full rounded-xl p-3 text-sm"
               />
             </label>
           ))}
@@ -242,7 +242,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
           </div>
 
           {editingFaq && (
-            <div className="rounded-2xl border border-[#c8a45c]/50 bg-[#16130f] p-4 space-y-3">
+            <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 space-y-3">
               <label className="block space-y-1">
                 <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
                   <span>Pregunta *</span>
@@ -257,7 +257,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
                   onChange={e =>
                     setEditingFaq(prev => ({ ...prev, row: { ...prev.row, pregunta: e.target.value } }))
                   }
-                  className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                  className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                 />
               </label>
 
@@ -269,7 +269,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
                   onChange={e =>
                     setEditingFaq(prev => ({ ...prev, row: { ...prev.row, respuesta: e.target.value } }))
                   }
-                  className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6]"
+                  className="admin-input w-full rounded-xl p-3 text-sm"
                 />
               </label>
 
@@ -322,7 +322,7 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
 
           <div className="space-y-2.5">
             {sortedFaq.map((item, index) => (
-              <div key={item.id} className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-3.5 space-y-2">
+              <div key={item.id} className="admin-card admin-card-interactive rounded-2xl p-3.5 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-medium text-[#efe7d6]">
                     <span className="text-[#c8a45c]">{item.orden}.</span> {item.pregunta}

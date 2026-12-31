@@ -102,7 +102,7 @@ export default function CarouselManager({ slides = [], products = [], categories
       )}
 
       {editing && (
-        <div className="rounded-2xl border border-[#c8a45c]/50 bg-[#16130f] p-4 sm:p-5 space-y-4">
+        <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 sm:p-5 space-y-4">
           <h3 className="admin-heading text-base text-[#e2c585]">
             {editing.isNew ? 'Nueva tarjeta del carrusel' : 'Editar tarjeta del carrusel'}
           </h3>
@@ -118,7 +118,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                     row: { ...prev.row, producto_id: e.target.value, subcategoria_id: e.target.value ? '' : prev.row.subcategoria_id },
                   }))
                 }
-                className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
               >
                 <option value="">Ninguno</option>
                 {products.map(p => (
@@ -139,7 +139,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                     row: { ...prev.row, subcategoria_id: e.target.value, producto_id: e.target.value ? '' : prev.row.producto_id },
                   }))
                 }
-                className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
               >
                 <option value="">Ninguna</option>
                 {categories.map(c => (
@@ -159,7 +159,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                 value={editing.row.titulo || ''}
                 onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, titulo: e.target.value } }))}
                 placeholder="Si se deja vacío hereda del producto/colección"
-                className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
               />
             </label>
 
@@ -170,7 +170,7 @@ export default function CarouselManager({ slides = [], products = [], categories
                 value={editing.row.enlace || ''}
                 onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, enlace: e.target.value } }))}
                 placeholder="/colecciones?coleccion=suspiros"
-                className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
               />
             </label>
           </div>
@@ -181,7 +181,7 @@ export default function CarouselManager({ slides = [], products = [], categories
               rows={2}
               value={editing.row.descripcion || ''}
               onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))}
-              className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6]"
+              className="admin-input w-full rounded-xl p-3 text-sm"
             />
           </label>
 
@@ -262,8 +262,8 @@ export default function CarouselManager({ slides = [], products = [], categories
                 await persist(next, 'Orden actualizado.')
               }}
               onDragEnd={() => setDragIndex(null)}
-              className={`rounded-2xl border bg-[#16130f] p-3.5 flex items-center gap-3 transition ${
-                dragIndex === index ? 'border-[#c8a45c] opacity-75' : 'border-[#2c271f]'
+              className={`admin-card admin-card-interactive rounded-2xl p-3.5 flex items-center gap-3 ${
+                dragIndex === index ? '!border-[#c8a45c] opacity-75' : ''
               }`}
             >
               <span

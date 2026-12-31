@@ -104,7 +104,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
       )}
 
       {editing && (
-        <div className="rounded-2xl border border-[#c8a45c]/50 bg-[#16130f] p-4 sm:p-5 space-y-4">
+        <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 sm:p-5 space-y-4">
           <h3 className="admin-heading text-base text-[#e2c585]">
             {editing.isNew ? 'Nuevo momento de entrega' : 'Editar momento'}
           </h3>
@@ -161,7 +161,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
               value={editing.row.descripcion}
               onChange={e => setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))}
               placeholder="Ej. Ramo de rosas rojas entregado por aniversario."
-              className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6]"
+              className="admin-input w-full rounded-xl p-3 text-sm"
             />
           </label>
 
@@ -213,8 +213,8 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
               await persist(next, 'Orden actualizado.')
             }}
             onDragEnd={() => setDragIndex(null)}
-            className={`rounded-2xl border bg-[#16130f] p-3 flex gap-3 items-start transition ${
-              dragIndex === index ? 'border-[#c8a45c] opacity-75' : 'border-[#2c271f]'
+            className={`admin-card admin-card-interactive rounded-2xl p-3 flex gap-3 items-start ${
+              dragIndex === index ? '!border-[#c8a45c] opacity-75' : ''
             }`}
           >
             <span

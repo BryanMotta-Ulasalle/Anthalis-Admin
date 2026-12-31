@@ -117,6 +117,12 @@ export default function AdminIcon({ name, size = 18, className = '' }) {
         <circle cx="12" cy="12" r="3" />
       </>
     ),
+    search: (
+      <>
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 5 5" />
+      </>
+    ),
   }
 
   return (

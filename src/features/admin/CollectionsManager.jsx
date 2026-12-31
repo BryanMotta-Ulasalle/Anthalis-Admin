@@ -13,6 +13,16 @@ import {
   upsertOrderedRow,
 } from './sectionsModel.js'
 
+const COLLECTION_SWATCH = {
+  suspiros: '#6e5644',
+  'face-to-face': '#26331f',
+  'abrazos-de-flor': '#8a1426',
+  'todo-de-mi': '#f2c6dc',
+  'luna-de-rosa': '#2a1518',
+  'orbitas-doradas': '#8fbac9',
+  reyna: '#2a1518',
+}
+
 export default function CollectionsManager({ mainCategories = [], categories = [], user, onNotify }) {
   const [subTab, setSubTab] = useState('subcategorias')
   const [editing, setEditing] = useState(null) // { section, row, isNew, originalId }
@@ -169,7 +179,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
       )}
 
       {editing && (
-        <div className="rounded-2xl border border-[#c8a45c]/50 bg-[#16130f] p-4 sm:p-5 space-y-4">
+        <div className="admin-card rounded-2xl !border-[#c8a45c]/50 p-4 sm:p-5 space-y-4">
           <h3 className="admin-heading text-base text-[#e2c585]">
             {editing.isNew ? 'Crear' : 'Editar'} {editing.section === 'categorias_principales' ? 'categoría principal' : 'colección'}
           </h3>
@@ -191,7 +201,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                     },
                   }))
                 }}
-                className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
               />
             </label>
 
@@ -217,7 +227,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                   onChange={e =>
                     setEditing(prev => ({ ...prev, row: { ...prev.row, categoria_padre: e.target.value } }))
                   }
-                  className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                  className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                 >
                   {sortedMain.map(mc => (
                     <option key={mc.id} value={mc.id}>
@@ -241,7 +251,7 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                   onChange={e =>
                     setEditing(prev => ({ ...prev, row: { ...prev.row, descripcion: e.target.value } }))
                   }
-                  className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6]"
+                  className="admin-input w-full rounded-xl p-3 text-sm"
                 />
               </label>
             </>
@@ -322,8 +332,8 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                 await persist(activeSection, next, 'Orden actualizado.')
               }}
               onDragEnd={() => setDragIndex(null)}
-              className={`rounded-2xl border bg-[#16130f] p-3.5 flex items-center gap-3 transition ${
-                dragIndex === index ? 'border-[#c8a45c] opacity-75' : 'border-[#2c271f]'
+              className={`admin-card admin-card-interactive rounded-2xl p-3.5 flex items-center gap-3 ${
+                dragIndex === index ? '!border-[#c8a45c] opacity-75' : ''
               }`}
             >
               <span
@@ -333,11 +343,17 @@ export default function CollectionsManager({ mainCategories = [], categories = [
               >
                 ⋮⋮
               </span>
-              {row.imagen && (
+              {row.imagen ? (
                 <img
                   src={imageFor(row.imagen)}
                   alt={row.nombre}
-                  className="w-12 h-12 rounded-xl object-cover bg-[#0c0b0a] border border-[#2c271f] shrink-0"
+                  className="w-11 h-11 rounded-xl object-cover bg-[#0c0b0a] border border-[#2c271f] shrink-0"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="w-11 h-11 rounded-xl border border-[#3c3429] shrink-0"
+                  style={{ background: COLLECTION_SWATCH[row.id] || '#2c271f' }}
                 />
               )}
               <div className="flex-1 min-w-0">

@@ -239,7 +239,7 @@ export default function ProductEditor({
 
       {showMobilePreview && (
         <div className="lg:hidden">
-          <ProductCardPreview product={draft} categoryName={activeCategoryName} />
+          <ProductCardPreview compact product={draft} categoryName={activeCategoryName} />
         </div>
       )}
 
@@ -304,7 +304,7 @@ export default function ProductEditor({
                       }))
                     }}
                     placeholder="Ej. Suspiros · 05"
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] focus:outline-none focus:border-[#c8a45c]"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                   />
                 </label>
 
@@ -315,7 +315,7 @@ export default function ProductEditor({
                     value={draft.id}
                     onChange={e => setDraft(prev => ({ ...prev, id: slugifyId(e.target.value), _idTouched: true }))}
                     placeholder="suspiros-05"
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] font-mono focus:outline-none focus:border-[#c8a45c]"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm font-mono"
                   />
                 </label>
               </div>
@@ -327,7 +327,7 @@ export default function ProductEditor({
                   value={draft.codigo || ''}
                   onChange={e => setField('codigo', e.target.value)}
                   placeholder="Ej. PG1, S-01"
-                  className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] focus:outline-none focus:border-[#c8a45c]"
+                  className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                 />
               </label>
 
@@ -344,7 +344,7 @@ export default function ProductEditor({
                   value={draft.descripcion}
                   onChange={e => setField('descripcion', e.target.value)}
                   placeholder="Describe flores, estilo o detalles incluidos..."
-                  className="w-full rounded-xl bg-[#0c0b0a] border border-[#2c271f] p-3 text-sm text-[#efe7d6] focus:outline-none focus:border-[#c8a45c]"
+                  className="admin-input w-full rounded-xl p-3 text-sm"
                 />
               </label>
 
@@ -388,7 +388,7 @@ export default function ProductEditor({
                   <select
                     value={draft.categoria}
                     onChange={e => setField('categoria', e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                   >
                     {categories.map(cat => (
                       <option key={cat.id} value={cat.id}>
@@ -403,7 +403,7 @@ export default function ProductEditor({
                   <select
                     value={draft.tipo_producto || 'ramo'}
                     onChange={e => setField('tipo_producto', e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                   >
                     {PRODUCT_TYPES.map(type => (
                       <option key={type.value} value={type.value}>
@@ -418,7 +418,7 @@ export default function ProductEditor({
                   <select
                     value={draft.talla}
                     onChange={e => setField('talla', e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                   >
                     {SIZE_OPTIONS.map(size => (
                       <option key={size} value={size}>
@@ -482,7 +482,7 @@ export default function ProductEditor({
                     value={draft.precio}
                     onChange={e => setField('precio', e.target.value)}
                     placeholder="90.00"
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] tabular-nums"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm admin-num"
                   />
                 </label>
 
@@ -491,7 +491,7 @@ export default function ProductEditor({
                   <select
                     value={draft.disponible}
                     onChange={e => setField('disponible', e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                   >
                     {AVAILABILITY_OPTIONS.map(opt => (
                       <option key={opt.value} value={opt.value}>
@@ -573,7 +573,7 @@ export default function ProductEditor({
                     value={draft.orden_destacados}
                     onChange={e => setField('orden_destacados', e.target.value)}
                     placeholder="1"
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] tabular-nums"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm admin-num"
                   />
                 </label>
                 <label className="block space-y-1">
@@ -584,7 +584,7 @@ export default function ProductEditor({
                     value={draft.orden_favoritos}
                     onChange={e => setField('orden_favoritos', e.target.value)}
                     placeholder="1"
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] tabular-nums"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm admin-num"
                   />
                 </label>
               </div>
@@ -595,7 +595,7 @@ export default function ProductEditor({
                   type="date"
                   value={draft.fecha_ingreso || ''}
                   onChange={e => setField('fecha_ingreso', e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] tabular-nums"
+                  className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm admin-num"
                 />
               </label>
             </div>
@@ -772,7 +772,7 @@ export default function ProductEditor({
                   <select
                     value={draft.estilo_ramo}
                     onChange={e => setField('estilo_ramo', e.target.value)}
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                   >
                     <option value="">Sin especificar</option>
                     <option value="redondo">Redondo</option>
@@ -787,7 +787,7 @@ export default function ProductEditor({
                     value={draft.color_lazo}
                     onChange={e => setField('color_lazo', e.target.value)}
                     placeholder="Ej. dorado, blanco"
-                    className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6]"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm"
                   />
                 </label>
               </div>
@@ -943,7 +943,7 @@ export default function ProductEditor({
                   type="button"
                   onClick={() => setConfirmDelete(true)}
                   disabled={saving}
-                  className="min-h-[44px] px-3.5 rounded-xl border border-red-500/40 text-xs text-red-300 hover:bg-red-950/30 cursor-pointer"
+                  className="admin-danger-btn min-h-[44px] px-4 rounded-full text-xs font-medium cursor-pointer"
                 >
                   Eliminar
                 </button>

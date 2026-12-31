@@ -34,7 +34,7 @@ export default function ConfirmDeleteButton({ disabled = false, onConfirm, label
       type="button"
       disabled={disabled}
       onClick={() => setConfirming(true)}
-      className="min-h-[42px] px-3.5 rounded-xl border border-red-500/40 text-xs text-red-300 hover:bg-red-950/30 cursor-pointer disabled:opacity-50"
+      className="admin-danger-btn min-h-[42px] px-3.5 rounded-full text-xs font-medium cursor-pointer"
     >
       {label}
     </button>
