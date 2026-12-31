@@ -45,13 +45,13 @@ test('categorias_principales valida activo, alias visible, imagen opcional y ver
 test('categorias aplica categoria_padre por defecto colecciones incluso con celda vacía e imagen opcional', () => {
   const rows = backup.categorias.map(row => ({
     ...row,
-    categoria_padre: row.id === 'aniversarios' ? 'regalos-y-ocasiones' : '',
-    imagen: row.id === 'suspiros' ? 'suspiros-01' : '',
+    categoria_padre: row.id === 'aniversario' ? 'regalos-y-ocasiones' : '',
+    imagen: row.id === 'princesa' ? 'princesa-pm1' : '',
   }))
   const parsed = parseSection('categorias', csv(rows))
-  assert.equal(parsed.find(row => row.id === 'suspiros').categoria_padre, 'colecciones')
-  assert.equal(parsed.find(row => row.id === 'suspiros').imagen, 'suspiros-01')
-  assert.equal(parsed.find(row => row.id === 'aniversarios').categoria_padre, 'regalos-y-ocasiones')
+  assert.equal(parsed.find(row => row.id === 'princesa').categoria_padre, 'colecciones')
+  assert.equal(parsed.find(row => row.id === 'princesa').imagen, 'princesa-pm1')
+  assert.equal(parsed.find(row => row.id === 'aniversario').categoria_padre, 'regalos-y-ocasiones')
   assert.throws(() => parseSection('categorias', csv([{...rows[0], categoria_padre: 'INVALIDO!'}])))
   assert.throws(() => parseSection('categorias', csv([{...rows[0], imagen: 'https://evil.invalid/x.jpg'}])))
 })

@@ -16,13 +16,18 @@ import {
 } from './sectionsModel.js'
 
 const COLLECTION_SWATCH = {
+  princesa: '#f0ccd5',
+  'princesa-premium': '#ebc5d5',
+  detalles: '#c7ad87',
+  reyna: '#650f1b',
+  'reyna-premium': '#420e17',
+  'sorpresa-premium': '#1e1718',
   suspiros: '#6e5644',
   'face-to-face': '#26331f',
   'abrazos-de-flor': '#8a1426',
   'todo-de-mi': '#f2c6dc',
   'luna-de-rosa': '#2a1518',
   'orbitas-doradas': '#8fbac9',
-  reyna: '#2a1518',
 }
 
 export default function CollectionsManager({ mainCategories = [], categories = [], user, onNotify }) {

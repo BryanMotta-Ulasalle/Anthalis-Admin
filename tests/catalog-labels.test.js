@@ -28,7 +28,7 @@ test('no reactiva categorías ni productos ocultos y conserva las demás colecci
   const products=backup.productos.map(product=>({...product,visible:product.id==='detalles-d1'?'NO':'SI'}))
   const model=prepareCatalog(categories,products)
   assert(!model.products.some(product=>product.categoria==='princesa'||product.id==='detalles-d1'))
-  assert(model.categories.some(category=>category.id==='suspiros'))
+  assert(model.categories.some(category=>category.id==='reyna'))
   const hiddenSource=prepareCatalog(backup.categorias.map(category=>({...category,visible:category.id==='reyna-premium'?'NO':'SI'})),backup.productos)
   assert(!hiddenSource.products.some(product=>product.id.startsWith('reyna-ri')))
 })

@@ -149,95 +149,204 @@
   ],
   "categorias": [
     {
-      "id": "suspiros",
-      "nombre": "Suspiros",
-      "visible": "SI",
-      "orden": "1",
-      "catalogo": "2027"
-    },
-    {
-      "id": "face-to-face",
-      "nombre": "Face to face",
-      "visible": "SI",
-      "orden": "2",
-      "catalogo": "2027"
-    },
-    {
-      "id": "abrazos-de-flor",
-      "nombre": "Abrazos de flor",
-      "visible": "SI",
-      "orden": "3",
-      "catalogo": "2027"
-    },
-    {
-      "id": "todo-de-mi",
-      "nombre": "Todo de mí",
-      "visible": "SI",
-      "orden": "4",
-      "catalogo": "2027"
-    },
-    {
-      "id": "luna-de-rosa",
-      "nombre": "Luna de rosa",
-      "visible": "SI",
-      "orden": "5",
-      "catalogo": "2027"
-    },
-    {
-      "id": "orbitas-doradas",
-      "nombre": "Órbitas doradas",
-      "visible": "SI",
-      "orden": "6",
-      "catalogo": "2027"
-    },
-    {
-      "id": "aniversarios",
-      "nombre": "Aniversarios",
-      "visible": "SI",
-      "orden": "7",
-      "catalogo": "2027"
-    },
-    {
       "id": "princesa",
+      "descripcion": "La delicadeza hecha flores.\n\nCreaciones que combinan romanticismo, dulzura y elegancia en cada pétalo.",
       "nombre": "Princesa",
       "visible": "SI",
-      "orden": "8",
-      "catalogo": "2027"
+      "orden": "1",
+      "catalogo": "2027",
+      "categoria_padre": "colecciones",
+      "imagen": ""
     },
     {
       "id": "princesa-premium",
+      "descripcion": "La dulzura en su expresión más especial.\n\nCreaciones con tulipanes que combinan delicadeza y encanto para regalar un gesto lleno de ternura.",
       "nombre": "Princesa Premium",
       "visible": "SI",
-      "orden": "9",
-      "catalogo": "2027"
+      "orden": "2",
+      "catalogo": "2027",
+      "categoria_padre": "colecciones",
+      "imagen": ""
     },
     {
       "id": "detalles",
+      "descripcion": "Pequeños gestos, grandes sentimientos.\n\nRamos de talla pequeña, perfectos para sorprender de una manera delicada y especial.",
       "nombre": "Detalles",
       "visible": "SI",
-      "orden": "10",
-      "catalogo": "2027"
+      "orden": "3",
+      "catalogo": "2027",
+      "categoria_padre": "colecciones",
+      "imagen": ""
     },
     {
       "id": "reyna",
+      "descripcion": "La grandeza de un sentimiento.\n\nCreaciones imponentes y sofisticadas que expresan admiración, pasión y distinción.",
       "nombre": "Reyna",
       "visible": "SI",
-      "orden": "11",
-      "catalogo": "2027"
+      "orden": "4",
+      "catalogo": "2027",
+      "categoria_padre": "colecciones",
+      "imagen": ""
     },
     {
       "id": "reyna-premium",
+      "descripcion": "La elegancia de un sentimiento único.\n\nCreaciones con tulipanes y una presencia sofisticada, pensadas para expresar admiración y hacer sentir especial a quien las recibe.",
       "nombre": "Reyna Premium",
       "visible": "SI",
-      "orden": "12",
-      "catalogo": "2027"
+      "orden": "5",
+      "catalogo": "2027",
+      "categoria_padre": "colecciones",
+      "imagen": ""
     },
     {
       "id": "sorpresa-premium",
+      "descripcion": "La emoción de lo inesperado.\n\nRosas y lirios se encuentran en una creación llena de encanto, para sorprender y transformar un instante en un recuerdo especial.",
       "nombre": "Sorpresa Premium",
       "visible": "SI",
+      "orden": "6",
+      "catalogo": "2027",
+      "categoria_padre": "colecciones",
+      "imagen": ""
+    },
+    {
+      "id": "para-mama",
+      "descripcion": "",
+      "nombre": "Para mamá",
+      "visible": "SI",
+      "orden": "7",
+      "catalogo": "2027",
+      "categoria_padre": "regalos-y-ocasiones",
+      "imagen": ""
+    },
+    {
+      "id": "para-el",
+      "descripcion": "",
+      "nombre": "Para él",
+      "visible": "SI",
+      "orden": "8",
+      "catalogo": "2027",
+      "categoria_padre": "regalos-y-ocasiones",
+      "imagen": ""
+    },
+    {
+      "id": "cumpleanos",
+      "descripcion": "",
+      "nombre": "Cumpleaños",
+      "visible": "SI",
+      "orden": "9",
+      "catalogo": "2027",
+      "categoria_padre": "regalos-y-ocasiones",
+      "imagen": ""
+    },
+    {
+      "id": "aniversario",
+      "descripcion": "",
+      "nombre": "Aniversario",
+      "visible": "SI",
+      "orden": "10",
+      "catalogo": "2027",
+      "categoria_padre": "regalos-y-ocasiones",
+      "imagen": ""
+    },
+    {
+      "id": "graduaciones-e-inauguraciones",
+      "descripcion": "",
+      "nombre": "Graduaciones e inauguraciones",
+      "visible": "SI",
+      "orden": "11",
+      "catalogo": "2027",
+      "categoria_padre": "regalos-y-ocasiones",
+      "imagen": ""
+    },
+    {
+      "id": "bienvenida",
+      "descripcion": "",
+      "nombre": "Bienvenida",
+      "visible": "SI",
+      "orden": "12",
+      "catalogo": "2027",
+      "categoria_padre": "regalos-y-ocasiones",
+      "imagen": ""
+    },
+    {
+      "id": "baby-shower",
+      "descripcion": "",
+      "nombre": "Baby shower",
+      "visible": "SI",
       "orden": "13",
-      "catalogo": "2027"
+      "catalogo": "2027",
+      "categoria_padre": "eventos",
+      "imagen": ""
+    },
+    {
+      "id": "bodas",
+      "descripcion": "",
+      "nombre": "Bodas",
+      "visible": "SI",
+      "orden": "14",
+      "catalogo": "2027",
+      "categoria_padre": "eventos",
+      "imagen": ""
+    },
+    {
+      "id": "ceremonias-religiosas",
+      "descripcion": "",
+      "nombre": "Ceremonias religiosas",
+      "visible": "SI",
+      "orden": "15",
+      "catalogo": "2027",
+      "categoria_padre": "eventos",
+      "imagen": ""
+    },
+    {
+      "id": "ramos-florales",
+      "descripcion": "",
+      "nombre": "Ramos florales",
+      "visible": "SI",
+      "orden": "16",
+      "catalogo": "2027",
+      "categoria_padre": "tipos-de-arreglo",
+      "imagen": ""
+    },
+    {
+      "id": "centros-de-mesa",
+      "descripcion": "",
+      "nombre": "Centros de mesa",
+      "visible": "SI",
+      "orden": "17",
+      "catalogo": "2027",
+      "categoria_padre": "tipos-de-arreglo",
+      "imagen": ""
+    },
+    {
+      "id": "arreglos-en-box",
+      "descripcion": "",
+      "nombre": "Arreglos en box",
+      "visible": "SI",
+      "orden": "18",
+      "catalogo": "2027",
+      "categoria_padre": "tipos-de-arreglo",
+      "imagen": ""
+    },
+    {
+      "id": "arreglos-en-canasta",
+      "descripcion": "",
+      "nombre": "Arreglos en canasta",
+      "visible": "SI",
+      "orden": "19",
+      "catalogo": "2027",
+      "categoria_padre": "tipos-de-arreglo",
+      "imagen": ""
+    },
+    {
+      "id": "otras-bases",
+      "descripcion": "",
+      "nombre": "Otras bases",
+      "visible": "SI",
+      "orden": "20",
+      "catalogo": "2027",
+      "categoria_padre": "tipos-de-arreglo",
+      "imagen": ""
     }
   ],
   "productos": [

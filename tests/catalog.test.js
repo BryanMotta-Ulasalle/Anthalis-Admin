@@ -9,7 +9,7 @@ import {requiresQuote,customerQuestion} from '../src/utils/presentation.js'
 import {collectionDescription} from '../src/config/collections.js'
 const csv=rows=>[Object.keys(rows[0]).join(','),...rows.map(r=>Object.values(r).map(v=>'"'+String(v).replaceAll('"','""')+'"').join(','))].join('\n')
 test('catálogo 2027 coherente, sin duplicados ni precios inventados',()=>{
-  assert.equal(backup.productos.length,34);assert.equal(backup.categorias.length,13)
+  assert.equal(backup.productos.length,34);assert.equal(backup.categorias.length,20)
   assert.equal(new Set(backup.productos.map(p=>p.id)).size,34)
   for(const [key,rows] of Object.entries(backup)) assert.equal(parseSection(key,csv(rows)).length,rows.length)
   for(const p of backup.productos){
@@ -99,7 +99,8 @@ test('información y preguntas conservan compatibilidad sin marcador de catálog
 })
 
 test('categorías admite descripciones opcionales sin invalidar la hoja actual ni la caché',async()=>{
-  const oldRows=parseSection('categorias',csv(backup.categorias))
+  const legacyCats=backup.categorias.map(({descripcion,...row})=>row)
+  const oldRows=parseSection('categorias',csv(legacyCats))
   assert(oldRows.every(row=>row.descripcion===''))
   const rows=backup.categorias.map(row=>({...row,descripcion:row.id==='detalles'?' Un gesto, "para ti".\nFlores que acompañan. ':''}))
   const parsed=parseSection('categorias',csv(rows))
@@ -111,7 +112,7 @@ test('categorías admite descripciones opcionales sin invalidar la hoja actual n
   assert.equal(collectionDescription({id:'nueva'}),'Encuentra el detalle que acompaña tu momento.')
   assert.throws(()=>parseSection('categorias',csv([{...rows[0],descripcion:'a'.repeat(301)}])),/Texto demasiado largo/)
   const url=sources.categorias
-  const loaded=await loadSection('categorias',{url,now:()=>100000,storage:()=>({getItem:()=>JSON.stringify({version:1,updatedAt:99999,rows:backup.categorias})}),fetcher:()=>{throw Error('No debe descargar una caché vigente')}})
+  const loaded=await loadSection('categorias',{url,now:()=>100000,storage:()=>({getItem:()=>JSON.stringify({version:1,updatedAt:99999,rows:legacyCats})}),fetcher:()=>{throw Error('No debe descargar una caché vigente')}})
   assert.equal(loaded.source,'cache')
   assert.equal(loaded.rows[0].descripcion,'')
 })
