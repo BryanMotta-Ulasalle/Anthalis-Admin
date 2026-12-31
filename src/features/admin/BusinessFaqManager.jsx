@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
+import AdminIcon from './AdminIcons.jsx'
 import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import {
-  buildCatalogBackupJson,
   createEmptyFaq,
   deleteOrderedRow,
   moveItem,
@@ -29,7 +29,7 @@ const INFO_LABELS = {
   pagos: 'Medios de pago',
 }
 
-export default function BusinessFaqManager({ businessRows = [], infoRows = [], faqRows = [], content, onNotify, onDirtyChange }) {
+export default function BusinessFaqManager({ businessRows = [], infoRows = [], faqRows = [], onNotify, onDirtyChange }) {
   const [subTab, setSubTab] = useState('negocio')
   const [businessDraft, setBusinessDraft] = useState(businessRows)
   const [infoDraft, setInfoDraft] = useState(infoRows)
@@ -74,31 +74,9 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
     }
   }
 
-  function handleDownloadBackup() {
-    const json = buildCatalogBackupJson(
-      content || {
-        negocio: { rows: businessRows },
-        informacion: { rows: infoRows },
-        preguntas: { rows: faqRows },
-      },
-    )
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const dateStamp = new Date().toISOString().slice(0, 10)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `anthalis-respaldo-${dateStamp}.json`
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
-    setNotice('Respaldo JSON descargado.')
-    onNotify?.('Respaldo JSON descargado.', 'success')
-  }
-
   return (
     <div className="space-y-4">
-      <div className="inline-flex bg-[#16130f] border border-[#2c271f] p-1 rounded-xl">
+      <div className="grid grid-cols-3 sm:inline-flex gap-1.5 bg-[#16130f] border border-[#2c271f] p-1.5 rounded-xl w-full sm:w-auto">
         {[
           { id: 'negocio', label: 'Negocio' },
           { id: 'informacion', label: 'Información' },
@@ -112,8 +90,10 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
               setError('')
               setNotice('')
             }}
-            className={`min-h-[38px] px-3.5 rounded-lg text-xs cursor-pointer ${
-              subTab === tab.id ? 'bg-[#d8d2c7] text-[#2b241c] font-bold' : 'text-[#b8ad98]'
+            className={`min-h-[40px] px-3 sm:px-4 rounded-lg text-xs font-medium cursor-pointer transition ${
+              subTab === tab.id
+                ? 'bg-[#d8d2c7] text-[#2b241c] font-bold shadow-sm'
+                : 'text-[#b8ad98] hover:text-[#efe7d6] hover:bg-[#1f1a14]'
             }`}
           >
             {tab.label}
@@ -179,24 +159,6 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
         </form>
       )}
 
-      {subTab === 'negocio' && (
-        <section className="admin-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="space-y-0.5">
-            <h3 className="admin-heading text-base text-[#e2c585]">Respaldo de seguridad</h3>
-            <p className="text-xs text-[#b8ad98]">
-              Descarga una copia completa de las 9 secciones del catálogo actual en formato JSON.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleDownloadBackup}
-            className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold shrink-0 cursor-pointer"
-          >
-            Descargar respaldo (.json)
-          </button>
-        </section>
-      )}
-
       {subTab === 'informacion' && (
         <form
           onSubmit={e => {
@@ -235,9 +197,10 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
             <button
               type="button"
               onClick={() => setEditingFaq({ row: createEmptyFaq(sortedFaq), isNew: true, originalId: '' })}
-              className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
+              className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
             >
-              + Nueva pregunta
+              <AdminIcon name="plus" size={16} />
+              <span>Nueva pregunta</span>
             </button>
           </div>
 
@@ -322,17 +285,25 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
 
           <div className="space-y-2.5">
             {sortedFaq.map((item, index) => (
-              <div key={item.id} className="admin-card admin-card-interactive rounded-2xl p-3.5 space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-sm font-medium text-[#efe7d6]">
-                    <span className="text-[#c8a45c]">{item.orden}.</span> {item.pregunta}
-                  </p>
-                  <div className="flex items-center gap-1 shrink-0">
+              <div key={item.id} className="admin-card admin-card-interactive rounded-2xl p-4 space-y-3">
+                <div className="space-y-1.5">
+                  <div className="flex items-start gap-2">
+                    <span className="px-2 py-0.5 rounded-md bg-[#0c0b0a] border border-[#2c271f] text-[10px] font-semibold text-[#c8a45c] admin-num shrink-0 mt-0.5">
+                      #{item.orden}
+                    </span>
+                    <p className="text-sm font-medium text-[#efe7d6] leading-snug">{item.pregunta}</p>
+                  </div>
+                  <p className="text-xs text-[#b8ad98] leading-relaxed">{item.respuesta}</p>
+                </div>
+
+                <div className="pt-3 border-t border-[#2c271f]/80 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       disabled={saving || index === 0}
                       onClick={() => persist('preguntas', moveItem(sortedFaq, index, -1), 'Orden actualizado.')}
-                      className="min-w-[34px] min-h-[34px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs disabled:opacity-30 cursor-pointer"
+                      aria-label="Subir"
+                      className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
                     >
                       ↑
                     </button>
@@ -340,10 +311,13 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
                       type="button"
                       disabled={saving || index === sortedFaq.length - 1}
                       onClick={() => persist('preguntas', moveItem(sortedFaq, index, 1), 'Orden actualizado.')}
-                      className="min-w-[34px] min-h-[34px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs disabled:opacity-30 cursor-pointer"
+                      aria-label="Bajar"
+                      className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
                     >
                       ↓
                     </button>
+                  </div>
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       disabled={saving}
@@ -356,24 +330,29 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
                           'Visibilidad actualizada.',
                         )
                       }
-                      className={`min-h-[34px] px-2.5 rounded-lg text-[11px] border cursor-pointer ${
+                      className={`min-h-[38px] px-3.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
                         item.visible === 'SI'
-                          ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                          : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574]'
+                          ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-200 hover:bg-emerald-950/70'
+                          : 'bg-[#0c0b0a] border-[#383127] text-[#a59a87] hover:text-[#efe7d6]'
                       }`}
                     >
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          item.visible === 'SI' ? 'bg-emerald-400' : 'bg-[#6f6657]'
+                        }`}
+                      />
                       {item.visible === 'SI' ? 'Visible' : 'Oculta'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingFaq({ row: item, isNew: false, originalId: item.id })}
-                      className="min-h-[34px] px-3 rounded-lg border border-[#c8a45c]/70 text-xs text-[#e2c585] cursor-pointer"
+                      className="min-h-[38px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] hover:bg-[#261f14] inline-flex items-center gap-1.5 cursor-pointer transition"
                     >
-                      Editar
+                      <AdminIcon name="edit" size={14} />
+                      <span>Editar</span>
                     </button>
                   </div>
                 </div>
-                <p className="text-xs text-[#b8ad98]">{item.respuesta}</p>
               </div>
             ))}
           </div>

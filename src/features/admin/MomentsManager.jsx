@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { imageFor } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
+import AdminIcon from './AdminIcons.jsx'
 import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import {
   createEmptyMoment,
@@ -77,7 +78,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="admin-heading text-lg text-[#e2c585]">Galería de Momentos</h2>
-          <p className="text-xs text-[#b8ad98]">Sube fotos reales de entregas directo desde el celular.</p>
+          <p className="text-xs text-[#b8ad98]">Sube fotos reales de entregas y elige el orden en que aparecen en la web.</p>
         </div>
         <button
           type="button"
@@ -86,9 +87,10 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
             setNotice('')
             setEditing({ row: createEmptyMoment(sorted), isNew: true, originalId: '' })
           }}
-          className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
+          className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
         >
-          + Subir momento
+          <AdminIcon name="plus" size={16} />
+          <span>Subir momento</span>
         </button>
       </div>
 
@@ -213,32 +215,54 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
               await persist(next, 'Orden actualizado.')
             }}
             onDragEnd={() => setDragIndex(null)}
-            className={`admin-card admin-card-interactive rounded-2xl p-3 flex gap-3 items-start ${
+            className={`admin-card admin-card-interactive rounded-2xl p-4 space-y-3 ${
               dragIndex === index ? '!border-[#c8a45c] opacity-75' : ''
             }`}
           >
-            <span
-              aria-hidden="true"
-              title="Arrastrar para reordenar"
-              className="text-[#8f8574] cursor-grab select-none shrink-0 text-sm leading-none pt-1"
-            >
-              ⋮⋮
-            </span>
-            <img
-              src={imageFor(item.imagen)}
-              alt={item.descripcion}
-              className="w-20 h-20 rounded-xl object-cover bg-[#0c0b0a] border border-[#2c271f] shrink-0"
-            />
-            <div className="flex-1 min-w-0 space-y-2">
-              <p className="text-xs text-[#efe7d6] line-clamp-2">
-                <strong className="text-[#c8a45c]">{item.orden}.</strong> {item.descripcion}
-              </p>
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-start gap-3.5">
+              <span
+                aria-hidden="true"
+                title="Arrastrar para reordenar"
+                className="hidden sm:inline text-[#8f8574] cursor-grab select-none shrink-0 text-sm leading-none pt-1"
+              >
+                ⋮⋮
+              </span>
+              <img
+                src={imageFor(item.imagen)}
+                alt={item.descripcion}
+                className="w-20 h-20 rounded-xl object-cover bg-[#0c0b0a] border border-[#2c271f] shrink-0"
+              />
+              <div className="flex-1 min-w-0 space-y-1.5">
+                <span className="inline-flex px-2 py-0.5 rounded-md bg-[#0c0b0a] border border-[#2c271f] text-[10px] font-semibold text-[#c8a45c] admin-num">
+                  #{item.orden}
+                </span>
+                <p className="text-xs text-[#efe7d6] line-clamp-3 leading-relaxed">
+                  {item.descripcion}
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#2c271f]/80 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <select
+                  aria-label={`Posición de momento ${index + 1}`}
+                  disabled={saving}
+                  value={index}
+                  onChange={e => persist(reorderItem(sorted, index, Number(e.target.value)), 'Orden actualizado.')}
+                  className="admin-input min-h-[38px] rounded-xl px-2.5 text-xs font-medium text-[#efe7d6] admin-num cursor-pointer disabled:opacity-40"
+                >
+                  {sorted.map((opt, pos) => (
+                    <option key={opt.id} value={pos}>
+                      Pos. {pos + 1}
+                    </option>
+                  ))}
+                </select>
                 <button
                   type="button"
                   disabled={saving || index === 0}
                   onClick={() => persist(moveItem(sorted, index, -1), 'Orden actualizado.')}
-                  className="min-w-[34px] min-h-[34px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs disabled:opacity-30 cursor-pointer"
+                  aria-label="Subir momento"
+                  className="min-w-[38px] min-h-[38px] rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
                 >
                   ↑
                 </button>
@@ -246,10 +270,13 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                   type="button"
                   disabled={saving || index === sorted.length - 1}
                   onClick={() => persist(moveItem(sorted, index, 1), 'Orden actualizado.')}
-                  className="min-w-[34px] min-h-[34px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs disabled:opacity-30 cursor-pointer"
+                  aria-label="Bajar momento"
+                  className="min-w-[38px] min-h-[38px] rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
                 >
                   ↓
                 </button>
+              </div>
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={saving}
@@ -259,12 +286,17 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                       'Visibilidad actualizada.',
                     )
                   }
-                  className={`min-h-[34px] px-2.5 rounded-lg text-[11px] border cursor-pointer ${
+                  className={`min-h-[38px] px-3 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
                     item.visible === 'SI'
-                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                      : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574]'
+                      ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-200 hover:bg-emerald-950/70'
+                      : 'bg-[#0c0b0a] border-[#383127] text-[#a59a87] hover:text-[#efe7d6]'
                   }`}
                 >
+                  <span
+                    className={`w-2 h-2 rounded-full shrink-0 ${
+                      item.visible === 'SI' ? 'bg-emerald-400' : 'bg-[#6f6657]'
+                    }`}
+                  />
                   {item.visible === 'SI' ? 'Visible' : 'Oculto'}
                 </button>
                 <button
@@ -274,9 +306,10 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                     setNotice('')
                     setEditing({ row: item, isNew: false, originalId: item.id })
                   }}
-                  className="min-h-[34px] px-3 rounded-lg border border-[#c8a45c]/70 text-xs text-[#e2c585] cursor-pointer"
+                  className="min-h-[38px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] hover:bg-[#261f14] inline-flex items-center gap-1.5 cursor-pointer transition"
                 >
-                  Editar
+                  <AdminIcon name="edit" size={14} />
+                  <span>Editar</span>
                 </button>
               </div>
             </div>

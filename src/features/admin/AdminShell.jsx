@@ -21,7 +21,7 @@ const ADMIN_TABS = [
   { id: 'carrusel', label: 'Carrusel', short: 'Carrusel', subtitle: 'Destacados de la portada' },
   { id: 'momentos', label: 'Momentos', short: 'Momentos', subtitle: 'Galería de entregas reales' },
   { id: 'portada', label: 'Portada', short: 'Portada', subtitle: 'Textos del hero e historia' },
-  { id: 'negocio', label: 'Negocio y FAQ', short: 'Negocio', subtitle: 'Contacto, información y respaldo' },
+  { id: 'negocio', label: 'Negocio y FAQ', short: 'Negocio', subtitle: 'Contacto, información y preguntas' },
 ]
 
 export default function AdminShell({ user, content }) {
@@ -313,7 +313,6 @@ export default function AdminShell({ user, content }) {
               businessRows={content.negocio?.rows ?? []}
               infoRows={content.informacion?.rows ?? []}
               faqRows={content.preguntas?.rows ?? []}
-              content={content}
               onNotify={showToast}
               onDirtyChange={setHasUnsavedChanges}
             />

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { imageFor } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
+import AdminIcon from './AdminIcons.jsx'
 import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import { slugifyId } from './productModel.js'
 import {
@@ -119,15 +120,17 @@ export default function CollectionsManager({ mainCategories = [], categories = [
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex bg-[#16130f] border border-[#2c271f] p-1 rounded-xl">
+        <div className="grid grid-cols-2 sm:inline-flex gap-1.5 bg-[#16130f] border border-[#2c271f] p-1.5 rounded-xl w-full sm:w-auto">
           <button
             type="button"
             onClick={() => {
               setSubTab('subcategorias')
               setEditing(null)
             }}
-            className={`min-h-[38px] px-3.5 rounded-lg text-xs cursor-pointer ${
-              subTab === 'subcategorias' ? 'bg-[#d8d2c7] text-[#2b241c] font-bold' : 'text-[#b8ad98]'
+            className={`min-h-[40px] px-4 rounded-lg text-xs font-medium cursor-pointer transition ${
+              subTab === 'subcategorias'
+                ? 'bg-[#d8d2c7] text-[#2b241c] font-bold shadow-sm'
+                : 'text-[#b8ad98] hover:text-[#efe7d6] hover:bg-[#1f1a14]'
             }`}
           >
             Colecciones ({sortedSubs.length})
@@ -138,8 +141,10 @@ export default function CollectionsManager({ mainCategories = [], categories = [
               setSubTab('principales')
               setEditing(null)
             }}
-            className={`min-h-[38px] px-3.5 rounded-lg text-xs cursor-pointer ${
-              subTab === 'principales' ? 'bg-[#d8d2c7] text-[#2b241c] font-bold' : 'text-[#b8ad98]'
+            className={`min-h-[40px] px-4 rounded-lg text-xs font-medium cursor-pointer transition ${
+              subTab === 'principales'
+                ? 'bg-[#d8d2c7] text-[#2b241c] font-bold shadow-sm'
+                : 'text-[#b8ad98] hover:text-[#efe7d6] hover:bg-[#1f1a14]'
             }`}
           >
             Principales ({sortedMain.length})
@@ -161,9 +166,10 @@ export default function CollectionsManager({ mainCategories = [], categories = [
               originalId: '',
             })
           }}
-          className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
+          className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
         >
-          + Nueva {subTab === 'principales' ? 'categoría' : 'colección'}
+          <AdminIcon name="plus" size={16} />
+          <span>Nueva {subTab === 'principales' ? 'categoría' : 'colección'}</span>
         </button>
       </div>
 
@@ -332,82 +338,99 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                 await persist(activeSection, next, 'Orden actualizado.')
               }}
               onDragEnd={() => setDragIndex(null)}
-              className={`admin-card admin-card-interactive rounded-2xl p-3.5 flex items-center gap-3 ${
+              className={`admin-card admin-card-interactive rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${
                 dragIndex === index ? '!border-[#c8a45c] opacity-75' : ''
               }`}
             >
-              <span
-                aria-hidden="true"
-                title="Arrastrar para reordenar"
-                className="text-[#8f8574] cursor-grab select-none shrink-0 text-sm leading-none"
-              >
-                ⋮⋮
-              </span>
-              {row.imagen ? (
-                <img
-                  src={imageFor(row.imagen)}
-                  alt={row.nombre}
-                  className="w-11 h-11 rounded-xl object-cover bg-[#0c0b0a] border border-[#2c271f] shrink-0"
-                />
-              ) : (
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <span
                   aria-hidden="true"
-                  className="w-11 h-11 rounded-xl border border-[#3c3429] shrink-0"
-                  style={{ background: COLLECTION_SWATCH[row.id] || '#2c271f' }}
-                />
-              )}
-              <div className="flex-1 min-w-0">
-                <p className="admin-heading text-sm text-[#efe7d6] truncate">
-                  {row.orden}. {row.nombre}
-                </p>
-                <p className="text-[11px] text-[#8f8574] truncate font-mono">
-                  {row.id}
-                  {row.categoria_padre ? ` · padre: ${row.categoria_padre}` : ''}
-                </p>
+                  title="Arrastrar para reordenar"
+                  className="hidden sm:inline text-[#8f8574] cursor-grab select-none shrink-0 text-sm leading-none"
+                >
+                  ⋮⋮
+                </span>
+                {row.imagen ? (
+                  <img
+                    src={imageFor(row.imagen)}
+                    alt={row.nombre}
+                    className="w-12 h-12 rounded-xl object-cover bg-[#0c0b0a] border border-[#2c271f] shrink-0"
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="w-12 h-12 rounded-xl border border-[#3c3429] shrink-0"
+                    style={{ background: COLLECTION_SWATCH[row.id] || '#2c271f' }}
+                  />
+                )}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="px-2 py-0.5 rounded-md bg-[#0c0b0a] border border-[#2c271f] text-[10px] font-semibold text-[#c8a45c] admin-num shrink-0">
+                      #{row.orden}
+                    </span>
+                    <p className="admin-heading text-sm text-[#efe7d6] truncate">
+                      {row.nombre}
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-[#8f8574] truncate font-mono mt-0.5">
+                    {row.id}
+                    {row.categoria_padre ? ` · padre: ${row.categoria_padre}` : ''}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  disabled={saving || index === 0}
-                  onClick={() => handleMove(index, -1)}
-                  aria-label="Subir"
-                  className="min-w-[36px] min-h-[36px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs text-[#efe7d6] disabled:opacity-30 cursor-pointer"
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  disabled={saving || index === activeRows.length - 1}
-                  onClick={() => handleMove(index, 1)}
-                  aria-label="Bajar"
-                  className="min-w-[36px] min-h-[36px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs text-[#efe7d6] disabled:opacity-30 cursor-pointer"
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => handleToggle(row)}
-                  className={`min-h-[36px] px-2.5 rounded-lg text-[11px] border cursor-pointer ${
-                    isVisible
-                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                      : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574]'
-                  }`}
-                >
-                  {isVisible ? 'Activa' : 'Oculta'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError('')
-                    setNotice('')
-                    setEditing({ section: activeSection, row, isNew: false, originalId: row.id })
-                  }}
-                  className="min-h-[36px] px-3 rounded-lg border border-[#c8a45c]/70 text-xs text-[#e2c585] cursor-pointer"
-                >
-                  Editar
-                </button>
+              <div className="pt-3 border-t border-[#2c271f]/80 sm:pt-0 sm:border-t-0 flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={saving || index === 0}
+                    onClick={() => handleMove(index, -1)}
+                    aria-label="Subir"
+                    className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving || index === activeRows.length - 1}
+                    onClick={() => handleMove(index, 1)}
+                    aria-label="Bajar"
+                    className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                  >
+                    ↓
+                  </button>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => handleToggle(row)}
+                    className={`min-h-[38px] px-3.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
+                      isVisible
+                        ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-200 hover:bg-emerald-950/70'
+                        : 'bg-[#0c0b0a] border-[#383127] text-[#a59a87] hover:text-[#efe7d6]'
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        isVisible ? 'bg-emerald-400' : 'bg-[#6f6657]'
+                      }`}
+                    />
+                    {isVisible ? 'Activa' : 'Oculta'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('')
+                      setNotice('')
+                      setEditing({ section: activeSection, row, isNew: false, originalId: row.id })
+                    }}
+                    className="min-h-[38px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] hover:bg-[#261f14] inline-flex items-center gap-1.5 cursor-pointer transition"
+                  >
+                    <AdminIcon name="edit" size={14} />
+                    <span>Editar</span>
+                  </button>
+                </div>
               </div>
             </div>
           )

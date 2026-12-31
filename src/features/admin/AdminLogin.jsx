@@ -69,20 +69,20 @@ export default function AdminLogin({ externalError = '' }) {
   }
 
   return (
-    <main className="admin-login-bg min-h-screen flex flex-col justify-center px-4 py-10">
-      <div className="admin-card w-full max-w-md mx-auto rounded-3xl p-6 sm:p-8 space-y-6">
-        <div className="text-center space-y-2.5">
+    <main className="admin-login-bg min-h-[100dvh] flex flex-col justify-center px-4 py-4">
+      <div className="admin-card w-full max-w-md mx-auto rounded-3xl p-5 sm:p-8 space-y-4 sm:space-y-5">
+        <div className="text-center space-y-2">
           <div className="admin-logo-halo inline-flex mx-auto">
             <img
               src="/media/logo.webp"
               alt="Anthalis"
-              className="w-24 h-24 object-contain mix-blend-lighten relative"
+              className="w-16 h-16 sm:w-20 sm:h-20 object-contain mix-blend-lighten relative"
             />
           </div>
           <p className="text-[10px] uppercase tracking-[0.26em] text-[#c8a45c]">
             Panel Administrativo
           </p>
-          <h1 className="admin-heading text-2xl sm:text-3xl text-[#efe7d6]">
+          <h1 className="admin-heading text-xl sm:text-3xl text-[#efe7d6]">
             Bienvenido a Anthalis
           </h1>
           <p className="text-xs text-[#b8ad98] max-w-xs mx-auto leading-relaxed">
@@ -108,7 +108,7 @@ export default function AdminLogin({ externalError = '' }) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <label className="block space-y-1.5">
             <span className="text-xs font-medium text-[#b8ad98]">Correo electrónico</span>
             <input
@@ -144,19 +144,19 @@ export default function AdminLogin({ externalError = '' }) {
           </button>
         </form>
 
-        <div className="relative flex items-center justify-center">
-          <div className="border-t border-[#2c271f] w-full" />
-          <span className="px-3 text-[10px] uppercase tracking-[0.2em] text-[#8f8574] bg-[#16130f]">
+        <div className="flex items-center gap-3">
+          <div className="flex-1 border-t border-[#2c271f]" />
+          <span className="shrink-0 whitespace-nowrap text-[10px] uppercase tracking-[0.18em] text-[#8f8574]">
             o continúa con
           </span>
-          <div className="border-t border-[#2c271f] w-full" />
+          <div className="flex-1 border-t border-[#2c271f]" />
         </div>
 
         <button
           type="button"
           onClick={handleGoogle}
           disabled={busy || !configured}
-          className="w-full min-h-[46px] rounded-xl bg-[#efe7d6] text-[#2b241c] text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-[#e5dcc9] transition disabled:opacity-50 cursor-pointer shadow-sm"
+          className="w-full min-h-[46px] px-4 rounded-xl bg-[#efe7d6] text-[#2b241c] text-sm font-semibold flex items-center justify-center gap-2.5 hover:bg-[#e5dcc9] transition disabled:opacity-50 cursor-pointer shadow-sm"
         >
           <AdminIcon name="google" size={18} />
           <span>Continuar con Google</span>

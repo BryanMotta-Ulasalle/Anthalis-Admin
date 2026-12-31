@@ -205,7 +205,7 @@ export default function ProductsManager({ products = [], categories = [], user, 
               originalId: '',
             })
           }}
-          className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
+          className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
         >
           <AdminIcon name="plus" size={16} />
           <span>Nuevo arreglo</span>
@@ -238,7 +238,7 @@ export default function ProductsManager({ products = [], categories = [], user, 
               key={kpi.id}
               type="button"
               onClick={() => setStatus(active ? 'todos' : kpi.id)}
-              className={`admin-card admin-card-interactive relative overflow-hidden min-h-[68px] rounded-2xl px-4 py-3 text-left cursor-pointer ${
+              className={`admin-card admin-card-interactive relative overflow-hidden min-h-[72px] rounded-2xl px-4 py-3.5 text-left cursor-pointer ${
                 active ? '!border-[#c8a45c] bg-[#1f1a13]' : ''
               }`}
             >
@@ -257,7 +257,7 @@ export default function ProductsManager({ products = [], categories = [], user, 
       </div>
 
       {/* Buscador y filtros */}
-      <div className="admin-card rounded-2xl p-3.5 space-y-3">
+      <div className="admin-card rounded-2xl p-4 space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div className="relative sm:col-span-2">
             <AdminIcon
@@ -287,16 +287,16 @@ export default function ProductsManager({ products = [], categories = [], user, 
           </select>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="flex flex-wrap gap-2">
           {STATUS_FILTERS.map(item => (
             <button
               key={item.id}
               type="button"
               onClick={() => setStatus(item.id)}
-              className={`min-h-[36px] px-3 rounded-full text-xs whitespace-nowrap border cursor-pointer ${
+              className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs border cursor-pointer transition ${
                 status === item.id
-                  ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold'
-                  : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f]'
+                  ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold shadow-sm'
+                  : 'bg-[#0c0b0a] text-[#b8ad98] border-[#383127] hover:border-[#c8a45c]/50 hover:text-[#efe7d6]'
               }`}
             >
               {item.label}
@@ -344,91 +344,69 @@ export default function ProductsManager({ products = [], categories = [], user, 
           return (
             <article
               key={product.id}
-              className={`admin-card admin-card-interactive rounded-2xl p-3.5 flex gap-3.5 items-start ${
+              className={`admin-card admin-card-interactive rounded-2xl p-4 flex flex-col gap-3 ${
                 offer || inlinePrice?.id === product.id ? '!border-[#c8a45c]/70' : ''
               }`}
             >
-              <img
-                src={imageFor(product.imagen)}
-                alt={product.nombre}
-                className="w-20 h-20 rounded-xl object-contain bg-[#0c0b0a] border border-[#2c271f] shrink-0"
-              />
+              <div className="flex gap-3.5 items-start">
+                <img
+                  src={imageFor(product.imagen)}
+                  alt={product.nombre}
+                  className="w-20 h-20 rounded-xl object-contain bg-[#0c0b0a] border border-[#2c271f] shrink-0"
+                />
 
-              <div className="flex-1 min-w-0 space-y-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="admin-heading text-sm text-[#efe7d6] truncate">{product.nombre}</h3>
-                    <p className="text-[11px] text-[#b8ad98] truncate">
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <div>
+                    <h3 className="admin-heading text-sm text-[#efe7d6] leading-snug">{product.nombre}</h3>
+                    <p className="text-[11px] text-[#b8ad98] truncate mt-0.5">
                       {categoryNameById.get(product.categoria) || product.categoria}
                       {product.talla ? ` · ${product.talla}` : ''}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleDuplicateProduct(product.id)}
-                      title="Duplicar arreglo"
-                      aria-label={`Duplicar ${product.nombre}`}
-                      className="min-h-[36px] px-2.5 rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-[11px] text-[#b8ad98] hover:text-[#efe7d6] hover:border-[#c8a45c]/50 inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <AdminIcon name="copy" size={13} />
-                      <span className="hidden sm:inline">Duplicar</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setError('')
-                        setNotice('')
-                        setEditing({ product, isNew: false, originalId: product.id })
-                      }}
-                      className="min-h-[36px] px-3 rounded-lg border border-[#c8a45c]/70 bg-[#0c0b0a] text-xs text-[#e2c585] hover:bg-[#1d1810] inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <AdminIcon name="edit" size={13} />
-                      <span>Editar</span>
-                    </button>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+                    {quote ? (
+                      <span className="text-[#e2c585] font-medium">Por cotizar</span>
+                    ) : offer && sale !== null ? (
+                      <>
+                        <span className="text-[#e2c585] font-bold">{money(sale)}</span>
+                        {regular !== null && <span className="line-through text-[#8f8574]">{money(regular)}</span>}
+                      </>
+                    ) : regular !== null ? (
+                      <span className="text-[#efe7d6] font-semibold">{money(regular)}</span>
+                    ) : (
+                      <span className="text-[#8f8574]">Sin precio</span>
+                    )}
+
+                    {product.premium === 'SI' && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#0c0b0a] border border-[#c8a45c]/40 text-[#e2c585]">
+                        Premium
+                      </span>
+                    )}
+                    {product.buchon === 'SI' && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#0c0b0a] border border-[#c8a45c]/40 text-[#e2c585]">
+                        Buchón
+                      </span>
+                    )}
                   </div>
                 </div>
+              </div>
 
-                <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
-                  {quote ? (
-                    <span className="text-[#e2c585] font-medium">Por cotizar</span>
-                  ) : offer && sale !== null ? (
-                    <>
-                      <span className="text-[#e2c585] font-bold">{money(sale)}</span>
-                      {regular !== null && <span className="line-through text-[#8f8574]">{money(regular)}</span>}
-                    </>
-                  ) : regular !== null ? (
-                    <span className="text-[#efe7d6] font-semibold">{money(regular)}</span>
-                  ) : (
-                    <span className="text-[#8f8574]">Sin precio</span>
-                  )}
-
-                  {product.premium === 'SI' && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#0c0b0a] border border-[#c8a45c]/40 text-[#e2c585]">
-                      Premium
-                    </span>
-                  )}
-                  {product.buchon === 'SI' && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#0c0b0a] border border-[#c8a45c]/40 text-[#e2c585]">
-                      Buchón
-                    </span>
-                  )}
-                </div>
-
-                {/* Switches rápidos */}
-                <div className="flex flex-wrap gap-1.5 pt-1">
+              {/* Barra inferior de estado y acciones */}
+              <div className="pt-3 border-t border-[#2c271f]/80 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     disabled={saving}
                     onClick={() => handleQuickToggle(product.id, 'visible')}
-                    className={`min-h-[34px] px-2.5 rounded-full text-[11px] border inline-flex items-center gap-1.5 cursor-pointer transition ${
+                    className={`min-h-[38px] px-3 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
                       product.visible === 'SI'
-                        ? 'bg-emerald-950/45 border-emerald-500/40 text-emerald-200'
-                        : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574]'
+                        ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-200 hover:bg-emerald-950/70'
+                        : 'bg-[#0c0b0a] border-[#383127] text-[#a59a87] hover:text-[#efe7d6]'
                     }`}
                   >
                     <span
-                      className={`w-1.5 h-1.5 rounded-full ${
+                      className={`w-2 h-2 rounded-full shrink-0 ${
                         product.visible === 'SI' ? 'bg-emerald-400' : 'bg-[#6f6657]'
                       }`}
                     />
@@ -439,14 +417,14 @@ export default function ProductsManager({ products = [], categories = [], user, 
                     type="button"
                     disabled={saving}
                     onClick={() => handleQuickToggle(product.id, 'disponible')}
-                    className={`min-h-[34px] px-2.5 rounded-full text-[11px] border inline-flex items-center gap-1.5 cursor-pointer transition ${
+                    className={`min-h-[38px] px-3 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
                       product.disponible === 'SI'
-                        ? 'bg-[#0c0b0a] border-[#c8a45c]/40 text-[#efe7d6]'
-                        : 'bg-amber-950/40 border-amber-500/40 text-amber-200'
+                        ? 'bg-[#0c0b0a] border-[#c8a45c]/45 text-[#efe7d6] hover:border-[#c8a45c]'
+                        : 'bg-amber-950/45 border-amber-500/45 text-amber-200 hover:bg-amber-950/70'
                     }`}
                   >
                     <span
-                      className={`w-1.5 h-1.5 rounded-full ${
+                      className={`w-2 h-2 rounded-full shrink-0 ${
                         product.disponible === 'SI' ? 'bg-[#e2c585]' : 'bg-amber-400'
                       }`}
                     />
@@ -457,104 +435,129 @@ export default function ProductsManager({ products = [], categories = [], user, 
                     type="button"
                     disabled={saving}
                     onClick={() => openInlinePrice(product)}
-                    className={`min-h-[34px] px-2.5 rounded-full text-[11px] border inline-flex items-center gap-1 cursor-pointer transition ${
+                    className={`min-h-[38px] px-3 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
                       inlinePrice?.id === product.id
                         ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold'
-                        : 'bg-[#0c0b0a] border-[#2c271f] text-[#b8ad98] hover:text-[#efe7d6]'
+                        : 'bg-[#0c0b0a] border-[#383127] text-[#c9bfa9] hover:border-[#c8a45c]/50 hover:text-[#efe7d6]'
                     }`}
                   >
-                    <AdminIcon name="tag" size={12} />
+                    <AdminIcon name="tag" size={13} />
                     <span>Precio</span>
                   </button>
                 </div>
 
-                {inlinePrice?.id === product.id && (
-                  <div className="mt-2 rounded-xl border border-[#c8a45c]/45 bg-[#0c0b0a] p-3 space-y-2.5 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[#e2c585]">Edición rápida de precio</span>
-                      <label className="inline-flex items-center gap-1.5 text-[11px] text-[#b8ad98] cursor-pointer">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleDuplicateProduct(product.id)}
+                    title="Duplicar arreglo"
+                    aria-label={`Duplicar ${product.nombre}`}
+                    className="min-h-[38px] px-3 rounded-xl border border-[#383127] bg-[#0c0b0a] text-xs font-medium text-[#c9bfa9] hover:text-[#efe7d6] hover:border-[#c8a45c]/50 inline-flex items-center gap-1.5 cursor-pointer transition"
+                  >
+                    <AdminIcon name="copy" size={14} />
+                    <span className="hidden sm:inline">Duplicar</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('')
+                      setNotice('')
+                      setEditing({ product, isNew: false, originalId: product.id })
+                    }}
+                    className="min-h-[38px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] hover:bg-[#261f14] inline-flex items-center gap-1.5 cursor-pointer transition"
+                  >
+                    <AdminIcon name="edit" size={14} />
+                    <span>Editar</span>
+                  </button>
+                </div>
+              </div>
+
+              {inlinePrice?.id === product.id && (
+                <div className="rounded-xl border border-[#c8a45c]/45 bg-[#0c0b0a] p-3.5 space-y-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-[#e2c585]">Edición rápida de precio</span>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[#b8ad98] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={inlinePrice.consultar_precio === 'SI'}
+                        onChange={e =>
+                          setInlinePrice(prev => ({
+                            ...prev,
+                            consultar_precio: e.target.checked ? 'SI' : 'NO',
+                            en_oferta: e.target.checked ? 'NO' : prev.en_oferta,
+                            precio_oferta: e.target.checked ? '' : prev.precio_oferta,
+                          }))
+                        }
+                        className="w-3.5 h-3.5 accent-[#c8a45c]"
+                      />
+                      <span>Por cotizar</span>
+                    </label>
+                  </div>
+
+                  {inlinePrice.consultar_precio !== 'SI' && (
+                    <div className="space-y-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="block space-y-1">
+                          <span className="text-[10px] text-[#8f8574]">Normal (S/)</span>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={inlinePrice.precio}
+                            onChange={e => setInlinePrice(prev => ({ ...prev, precio: e.target.value }))}
+                            placeholder="90.00"
+                            className="admin-input w-full min-h-[38px] rounded-lg px-2.5 text-xs admin-num"
+                          />
+                        </label>
+                        <label className="block space-y-1">
+                          <span className="text-[10px] text-[#8f8574]">Oferta (S/)</span>
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            disabled={inlinePrice.en_oferta !== 'SI'}
+                            value={inlinePrice.precio_oferta}
+                            onChange={e => setInlinePrice(prev => ({ ...prev, precio_oferta: e.target.value }))}
+                            placeholder="75.00"
+                            className="admin-input w-full min-h-[38px] rounded-lg px-2.5 text-xs admin-num disabled:opacity-40"
+                          />
+                        </label>
+                      </div>
+                      <label className="inline-flex items-center gap-2 text-[11px] text-[#b8ad98] cursor-pointer">
                         <input
                           type="checkbox"
-                          checked={inlinePrice.consultar_precio === 'SI'}
+                          checked={inlinePrice.en_oferta === 'SI'}
                           onChange={e =>
                             setInlinePrice(prev => ({
                               ...prev,
-                              consultar_precio: e.target.checked ? 'SI' : 'NO',
-                              en_oferta: e.target.checked ? 'NO' : prev.en_oferta,
-                              precio_oferta: e.target.checked ? '' : prev.precio_oferta,
+                              en_oferta: e.target.checked ? 'SI' : 'NO',
+                              precio_oferta: e.target.checked ? prev.precio_oferta : '',
                             }))
                           }
                           className="w-3.5 h-3.5 accent-[#c8a45c]"
                         />
-                        <span>Por cotizar</span>
+                        <span>Activar oferta</span>
                       </label>
                     </div>
+                  )}
 
-                    {inlinePrice.consultar_precio !== 'SI' && (
-                      <div className="space-y-2">
-                        <div className="grid grid-cols-2 gap-2">
-                          <label className="block space-y-1">
-                            <span className="text-[10px] text-[#8f8574]">Normal (S/)</span>
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              value={inlinePrice.precio}
-                              onChange={e => setInlinePrice(prev => ({ ...prev, precio: e.target.value }))}
-                              placeholder="90.00"
-                              className="admin-input w-full min-h-[38px] rounded-lg px-2.5 text-xs admin-num"
-                            />
-                          </label>
-                          <label className="block space-y-1">
-                            <span className="text-[10px] text-[#8f8574]">Oferta (S/)</span>
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              disabled={inlinePrice.en_oferta !== 'SI'}
-                              value={inlinePrice.precio_oferta}
-                              onChange={e => setInlinePrice(prev => ({ ...prev, precio_oferta: e.target.value }))}
-                              placeholder="75.00"
-                              className="admin-input w-full min-h-[38px] rounded-lg px-2.5 text-xs admin-num disabled:opacity-40"
-                            />
-                          </label>
-                        </div>
-                        <label className="inline-flex items-center gap-2 text-[11px] text-[#b8ad98] cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={inlinePrice.en_oferta === 'SI'}
-                            onChange={e =>
-                              setInlinePrice(prev => ({
-                                ...prev,
-                                en_oferta: e.target.checked ? 'SI' : 'NO',
-                                precio_oferta: e.target.checked ? prev.precio_oferta : '',
-                              }))
-                            }
-                            className="w-3.5 h-3.5 accent-[#c8a45c]"
-                          />
-                          <span>Activar oferta</span>
-                        </label>
-                      </div>
-                    )}
-
-                    <div className="flex justify-end gap-2 pt-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setInlinePrice(null)}
-                        className="min-h-[34px] px-3 rounded-full border border-[#2c271f] text-[11px] text-[#b8ad98] hover:text-[#efe7d6] cursor-pointer"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        type="button"
-                        disabled={saving}
-                        onClick={handleSaveInlinePrice}
-                        className="admin-pill-save min-h-[34px] px-4 rounded-full text-[11px] cursor-pointer"
-                      >
-                        Guardar
-                      </button>
-                    </div>
+                  <div className="flex justify-end gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setInlinePrice(null)}
+                      className="min-h-[36px] px-3.5 rounded-full border border-[#383127] text-[11px] text-[#b8ad98] hover:text-[#efe7d6] cursor-pointer"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={handleSaveInlinePrice}
+                      className="admin-pill-save min-h-[36px] px-4 rounded-full text-[11px] cursor-pointer"
+                    >
+                      Guardar
+                    </button>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </article>
           )
         })}

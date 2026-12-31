@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { imageFor } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
+import AdminIcon from './AdminIcons.jsx'
 import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import {
   createEmptyCarouselSlide,
@@ -84,9 +85,10 @@ export default function CarouselManager({ slides = [], products = [], categories
             setNotice('')
             setEditing({ row: createEmptyCarouselSlide(sorted), isNew: true, originalId: '' })
           }}
-          className="admin-btn-gold min-h-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer"
+          className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
         >
-          + Nueva tarjeta
+          <AdminIcon name="plus" size={16} />
+          <span>Nueva tarjeta</span>
         </button>
       </div>
 
@@ -262,77 +264,96 @@ export default function CarouselManager({ slides = [], products = [], categories
                 await persist(next, 'Orden actualizado.')
               }}
               onDragEnd={() => setDragIndex(null)}
-              className={`admin-card admin-card-interactive rounded-2xl p-3.5 flex items-center gap-3 ${
+              className={`admin-card admin-card-interactive rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 ${
                 dragIndex === index ? '!border-[#c8a45c] opacity-75' : ''
               }`}
             >
-              <span
-                aria-hidden="true"
-                title="Arrastrar para reordenar"
-                className="text-[#8f8574] cursor-grab select-none shrink-0 text-sm leading-none"
-              >
-                ⋮⋮
-              </span>
-              <img
-                src={imageFor(previewImage)}
-                alt={title}
-                className="w-14 h-14 rounded-xl object-contain bg-[#0c0b0a] border border-[#2c271f] shrink-0"
-              />
-              <div className="flex-1 min-w-0">
-                <p className="admin-heading text-sm text-[#efe7d6] truncate">
-                  {slide.orden}. {title}
-                </p>
-                <p className="text-[11px] text-[#8f8574] truncate">
-                  {slide.producto_id ? `Producto: ${slide.producto_id}` : slide.subcategoria_id ? `Colección: ${slide.subcategoria_id}` : 'Personalizada'}
-                </p>
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <span
+                  aria-hidden="true"
+                  title="Arrastrar para reordenar"
+                  className="hidden sm:inline text-[#8f8574] cursor-grab select-none shrink-0 text-sm leading-none"
+                >
+                  ⋮⋮
+                </span>
+                <img
+                  src={imageFor(previewImage)}
+                  alt={title}
+                  className="w-14 h-14 rounded-xl object-contain bg-[#0c0b0a] border border-[#2c271f] shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="px-2 py-0.5 rounded-md bg-[#0c0b0a] border border-[#2c271f] text-[10px] font-semibold text-[#c8a45c] admin-num shrink-0">
+                      #{slide.orden}
+                    </span>
+                    <p className="admin-heading text-sm text-[#efe7d6] truncate">
+                      {title}
+                    </p>
+                  </div>
+                  <p className="text-[11px] text-[#8f8574] truncate mt-0.5">
+                    {slide.producto_id ? `Producto: ${slide.producto_id}` : slide.subcategoria_id ? `Colección: ${slide.subcategoria_id}` : 'Personalizada'}
+                  </p>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  disabled={saving || index === 0}
-                  onClick={() => persist(moveItem(sorted, index, -1), 'Orden actualizado.')}
-                  className="min-w-[36px] min-h-[36px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs disabled:opacity-30 cursor-pointer"
-                >
-                  ↑
-                </button>
-                <button
-                  type="button"
-                  disabled={saving || index === sorted.length - 1}
-                  onClick={() => persist(moveItem(sorted, index, 1), 'Orden actualizado.')}
-                  className="min-w-[36px] min-h-[36px] rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-xs disabled:opacity-30 cursor-pointer"
-                >
-                  ↓
-                </button>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() =>
-                    persist(
-                      sorted.map(item =>
-                        item.id === slide.id ? { ...item, activo: item.activo === 'SI' ? 'NO' : 'SI' } : item,
-                      ),
-                      'Estado actualizado.',
-                    )
-                  }
-                  className={`min-h-[36px] px-2.5 rounded-lg text-[11px] border cursor-pointer ${
-                    slide.activo === 'SI'
-                      ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
-                      : 'bg-[#0c0b0a] border-[#2c271f] text-[#8f8574]'
-                  }`}
-                >
-                  {slide.activo === 'SI' ? 'Activa' : 'Oculta'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setError('')
-                    setNotice('')
-                    setEditing({ row: slide, isNew: false, originalId: slide.id })
-                  }}
-                  className="min-h-[36px] px-3 rounded-lg border border-[#c8a45c]/70 text-xs text-[#e2c585] cursor-pointer"
-                >
-                  Editar
-                </button>
+              <div className="pt-3 border-t border-[#2c271f]/80 sm:pt-0 sm:border-t-0 flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={saving || index === 0}
+                    onClick={() => persist(moveItem(sorted, index, -1), 'Orden actualizado.')}
+                    aria-label="Subir"
+                    className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving || index === sorted.length - 1}
+                    onClick={() => persist(moveItem(sorted, index, 1), 'Orden actualizado.')}
+                    aria-label="Bajar"
+                    className="min-w-[38px] min-h-[38px] px-2.5 rounded-xl border border-[#383127] bg-[#0c0b0a] text-sm font-semibold text-[#efe7d6] hover:border-[#c8a45c]/50 disabled:opacity-30 cursor-pointer transition"
+                  >
+                    ↓
+                  </button>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() =>
+                      persist(
+                        sorted.map(item =>
+                          item.id === slide.id ? { ...item, activo: item.activo === 'SI' ? 'NO' : 'SI' } : item,
+                        ),
+                        'Estado actualizado.',
+                      )
+                    }
+                    className={`min-h-[38px] px-3.5 rounded-xl text-xs font-medium border inline-flex items-center gap-1.5 cursor-pointer transition ${
+                      slide.activo === 'SI'
+                        ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-200 hover:bg-emerald-950/70'
+                        : 'bg-[#0c0b0a] border-[#383127] text-[#a59a87] hover:text-[#efe7d6]'
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        slide.activo === 'SI' ? 'bg-emerald-400' : 'bg-[#6f6657]'
+                      }`}
+                    />
+                    {slide.activo === 'SI' ? 'Activa' : 'Oculta'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError('')
+                      setNotice('')
+                      setEditing({ row: slide, isNew: false, originalId: slide.id })
+                    }}
+                    className="min-h-[38px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] hover:bg-[#261f14] inline-flex items-center gap-1.5 cursor-pointer transition"
+                  >
+                    <AdminIcon name="edit" size={14} />
+                    <span>Editar</span>
+                  </button>
+                </div>
               </div>
             </div>
           )

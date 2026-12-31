@@ -187,7 +187,7 @@ export default function ProductEditor({
         <button
           type="button"
           onClick={handleRequestCancel}
-          className="min-h-[44px] px-3.5 rounded-xl border border-[#2c271f] bg-[#16130f] text-xs text-[#efe7d6] hover:border-[#c8a45c] cursor-pointer"
+          className="min-h-[44px] px-4 rounded-xl border border-[#383127] bg-[#16130f] text-xs font-medium text-[#efe7d6] hover:border-[#c8a45c] cursor-pointer transition"
         >
           ← Volver a productos
         </button>
@@ -206,7 +206,7 @@ export default function ProductEditor({
         <button
           type="button"
           onClick={() => setShowMobilePreview(prev => !prev)}
-          className="lg:hidden min-h-[40px] px-3 rounded-xl border border-[#c8a45c]/70 bg-[#16130f] text-xs text-[#e2c585] cursor-pointer"
+          className="lg:hidden min-h-[40px] px-3.5 rounded-xl border border-[#c8a45c]/70 bg-[#1a150e] text-xs font-semibold text-[#e2c585] cursor-pointer"
         >
           {showMobilePreview ? 'Ocultar tarjeta' : 'Ver tarjeta'}
         </button>
@@ -251,17 +251,17 @@ export default function ProductEditor({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Formulario por pestañas */}
-        <div className="admin-card lg:col-span-8 rounded-2xl p-4 sm:p-5 space-y-5">
-          <div className="grid grid-cols-4 gap-1.5 bg-[#0c0b0a] p-1 rounded-xl border border-[#2c271f]">
+        <div className="admin-card lg:col-span-8 rounded-2xl p-4 sm:p-6 space-y-5">
+          <div className="grid grid-cols-4 gap-1.5 bg-[#0c0b0a] p-1.5 rounded-xl border border-[#2c271f]">
             {TABS.map(item => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`min-h-[40px] rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center justify-center gap-1.5 ${
+                className={`min-h-[40px] px-2 rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                   tab === item.id
-                    ? 'bg-[#d8d2c7] text-[#2b241c] font-bold'
-                    : 'text-[#b8ad98] hover:text-[#efe7d6]'
+                    ? 'bg-[#d8d2c7] text-[#2b241c] font-bold shadow-sm'
+                    : 'text-[#b8ad98] hover:text-[#efe7d6] hover:bg-[#1a1510]'
                 }`}
               >
                 <span>{item.label}</span>
@@ -429,9 +429,21 @@ export default function ProductEditor({
                 </label>
               </div>
 
-              <div className="space-y-1.5">
-                <span className="text-xs text-[#b8ad98]">Subcategorías adicionales (opcional)</span>
-                <div className="flex flex-wrap gap-1.5">
+              <div className="rounded-xl border border-[#2c271f] bg-[#0c0b0a]/70 p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[#e2c585]">
+                    También mostrar en otras colecciones (opcional)
+                  </span>
+                  {selectedSubs.size > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#c8a45c]/20 text-[#e2c585] admin-num">
+                      {selectedSubs.size} {selectedSubs.size === 1 ? 'seleccionada' : 'seleccionadas'}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-[#8f8574] leading-relaxed">
+                  Opcional: si este arreglo también encaja en otras colecciones además de su colección principal, toca los botones para incluirlo allí.
+                </p>
+                <div className="flex flex-wrap gap-2 pt-0.5">
                   {categories
                     .filter(cat => cat.id !== draft.categoria)
                     .map(cat => {
@@ -441,13 +453,17 @@ export default function ProductEditor({
                           key={cat.id}
                           type="button"
                           onClick={() => toggleSubcategory(cat.id)}
-                          className={`min-h-[36px] px-3 rounded-full text-xs border cursor-pointer ${
+                          aria-pressed={active}
+                          className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-xs border inline-flex items-center gap-1.5 cursor-pointer transition ${
                             active
-                              ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold'
-                              : 'bg-[#0c0b0a] text-[#b8ad98] border-[#2c271f]'
+                              ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold shadow-sm'
+                              : 'bg-[#16130f] text-[#b8ad98] border-[#383127] hover:border-[#c8a45c]/60 hover:text-[#efe7d6]'
                           }`}
                         >
-                          {cat.nombre}
+                          <span aria-hidden="true" className="text-[11px] leading-none">
+                            {active ? '✓' : '+'}
+                          </span>
+                          <span>{cat.nombre}</span>
                         </button>
                       )
                     })}
