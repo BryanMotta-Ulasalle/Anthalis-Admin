@@ -18,6 +18,22 @@ export function moveItem(rows = [], index, direction) {
   return reindexOrder(next)
 }
 
+export function reorderItem(rows = [], fromIndex, toIndex) {
+  if (
+    fromIndex === toIndex ||
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= rows.length ||
+    toIndex >= rows.length
+  ) {
+    return rows
+  }
+  const next = [...rows]
+  const [moved] = next.splice(fromIndex, 1)
+  next.splice(toIndex, 0, moved)
+  return reindexOrder(next)
+}
+
 export function generateUniqueId(baseText, rows = [], fallback = 'item', currentId = '') {
   const base = slugifyId(baseText) || fallback
   const taken = new Set(rows.map(r => r.id).filter(id => id !== currentId))

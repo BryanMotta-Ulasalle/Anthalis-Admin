@@ -296,3 +296,45 @@ export function validateProductDraftTabs(draft = {}) {
 
   return errors
 }
+
+export function updateProductPriceInline(
+  rows,
+  id,
+  { precio = '', en_oferta = 'NO', precio_oferta = '', consultar_precio = 'NO' } = {},
+) {
+  const cleanPrecio = String(precio ?? '').trim()
+  const isQuote = consultar_precio === 'SI'
+  let offerFlag = en_oferta === 'SI' ? 'SI' : 'NO'
+  let cleanOffer = String(precio_oferta ?? '').trim()
+
+  if (isQuote) {
+    offerFlag = 'NO'
+    cleanOffer = ''
+  } else {
+    if (!cleanPrecio) throw Error('Ingresa un precio normal o marca Por cotizar.')
+    const normalCents = priceCents(cleanPrecio)
+    if (offerFlag === 'SI') {
+      if (!cleanOffer) throw Error('La oferta debe ser menor que el precio normal.')
+      const offerCents = priceCents(cleanOffer)
+      if (offerCents <= 0 || offerCents >= normalCents) {
+        throw Error('La oferta debe ser menor que el precio normal.')
+      }
+    } else {
+      cleanOffer = ''
+    }
+  }
+
+  const nextRows = rows.map(row => {
+    if (row.id !== id) return row
+    return {
+      ...row,
+      precio: cleanPrecio,
+      consultar_precio: isQuote ? 'SI' : 'NO',
+      precio_tipo: isQuote ? 'PENDIENTE' : 'CONFIRMADO',
+      en_oferta: offerFlag,
+      precio_oferta: cleanOffer,
+    }
+  })
+
+  return validateSection('productos', nextRows)
+}

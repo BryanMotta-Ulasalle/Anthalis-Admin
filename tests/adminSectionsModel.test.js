@@ -8,6 +8,7 @@ import {
   createEmptyMoment,
   deleteOrderedRow,
   moveItem,
+  reorderItem,
   updateKeyValueRows,
   upsertOrderedRow,
 } from '../src/features/admin/sectionsModel.js'
@@ -71,4 +72,36 @@ test('buildCatalogBackupJson genera respaldo JSON con las 9 secciones del catál
   const parsed = JSON.parse(raw)
   assert.deepEqual(Object.keys(parsed).sort(), Object.keys(backup).sort())
   assert.equal(parsed.productos.length, backup.productos.length)
+})
+
+test('reorderItem reordena hacia adelante, hacia atrás e ignora índices inválidos', () => {
+  const items = [
+    { id: 'a', orden: '1' },
+    { id: 'b', orden: '2' },
+    { id: 'c', orden: '3' },
+    { id: 'd', orden: '4' },
+  ]
+  const forward = reorderItem(items, 0, 2)
+  assert.deepEqual(
+    forward.map(i => [i.id, i.orden]),
+    [
+      ['b', '1'],
+      ['c', '2'],
+      ['a', '3'],
+      ['d', '4'],
+    ],
+  )
+  const backward = reorderItem(forward, 3, 1)
+  assert.deepEqual(
+    backward.map(i => [i.id, i.orden]),
+    [
+      ['b', '1'],
+      ['d', '2'],
+      ['c', '3'],
+      ['a', '4'],
+    ],
+  )
+  assert.equal(reorderItem(items, -1, 2), items)
+  assert.equal(reorderItem(items, 1, 1), items)
+  assert.equal(reorderItem(items, 0, 10), items)
 })

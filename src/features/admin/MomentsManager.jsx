@@ -7,6 +7,7 @@ import {
   createEmptyMoment,
   deleteOrderedRow,
   moveItem,
+  reorderItem,
   upsertOrderedRow,
 } from './sectionsModel.js'
 
@@ -15,6 +16,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [squareCrop, setSquareCrop] = useState(false)
+  const [dragIndex, setDragIndex] = useState(null)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
@@ -201,8 +203,27 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
         {sorted.map((item, index) => (
           <article
             key={item.id}
-            className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-3 flex gap-3 items-start"
+            draggable={!saving}
+            onDragStart={() => setDragIndex(index)}
+            onDragOver={e => e.preventDefault()}
+            onDrop={async () => {
+              if (dragIndex === null || dragIndex === index) return
+              const next = reorderItem(sorted, dragIndex, index)
+              setDragIndex(null)
+              await persist(next, 'Orden actualizado.')
+            }}
+            onDragEnd={() => setDragIndex(null)}
+            className={`rounded-2xl border bg-[#16130f] p-3 flex gap-3 items-start transition ${
+              dragIndex === index ? 'border-[#c8a45c] opacity-75' : 'border-[#2c271f]'
+            }`}
           >
+            <span
+              aria-hidden="true"
+              title="Arrastrar para reordenar"
+              className="text-[#8f8574] cursor-grab select-none shrink-0 text-sm leading-none pt-1"
+            >
+              ⋮⋮
+            </span>
             <img
               src={imageFor(item.imagen)}
               alt={item.descripcion}

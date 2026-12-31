@@ -7,6 +7,7 @@ import {
   createEmptyCarouselSlide,
   deleteOrderedRow,
   moveItem,
+  reorderItem,
   upsertOrderedRow,
 } from './sectionsModel.js'
 
@@ -14,6 +15,7 @@ export default function CarouselManager({ slides = [], products = [], categories
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [dragIndex, setDragIndex] = useState(null)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
@@ -250,8 +252,27 @@ export default function CarouselManager({ slides = [], products = [], categories
           return (
             <div
               key={slide.id}
-              className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-3.5 flex items-center gap-3"
+              draggable={!saving}
+              onDragStart={() => setDragIndex(index)}
+              onDragOver={e => e.preventDefault()}
+              onDrop={async () => {
+                if (dragIndex === null || dragIndex === index) return
+                const next = reorderItem(sorted, dragIndex, index)
+                setDragIndex(null)
+                await persist(next, 'Orden actualizado.')
+              }}
+              onDragEnd={() => setDragIndex(null)}
+              className={`rounded-2xl border bg-[#16130f] p-3.5 flex items-center gap-3 transition ${
+                dragIndex === index ? 'border-[#c8a45c] opacity-75' : 'border-[#2c271f]'
+              }`}
             >
+              <span
+                aria-hidden="true"
+                title="Arrastrar para reordenar"
+                className="text-[#8f8574] cursor-grab select-none shrink-0 text-sm leading-none"
+              >
+                ⋮⋮
+              </span>
               <img
                 src={imageFor(previewImage)}
                 alt={title}

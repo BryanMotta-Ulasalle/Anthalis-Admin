@@ -21,6 +21,7 @@ import {
   filterAdminProducts,
   summarizeAdminProducts,
   toggleProductFlag,
+  updateProductPriceInline,
   upsertProduct,
 } from './productModel.js'
 
@@ -41,6 +42,8 @@ export default function ProductsManager({ products = [], categories = [], user, 
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [inlinePrice, setInlinePrice] = useState(null)
+  const [undoState, setUndoState] = useState(null)
 
   const categoryNameById = useMemo(
     () => new Map(categories.map(cat => [cat.id, cat.nombre])),
@@ -74,8 +77,54 @@ export default function ProductsManager({ products = [], categories = [], user, 
   }
 
   async function handleQuickToggle(id, field) {
+    const previousRows = products
+    const target = products.find(p => p.id === id)
     const nextRows = toggleProductFlag(products, id, field)
-    await persist(nextRows, 'Estado actualizado al instante en la tienda.')
+    const label = `Se cambió ${field === 'visible' ? 'visibilidad' : 'disponibilidad'} de ${target?.nombre || 'un arreglo'}.`
+    const ok = await persist(nextRows, 'Estado actualizado al instante en la tienda.')
+    if (ok) setUndoState({ rows: previousRows, label })
+  }
+
+  function openInlinePrice(product) {
+    if (inlinePrice?.id === product.id) {
+      setInlinePrice(null)
+      return
+    }
+    setInlinePrice({
+      id: product.id,
+      precio: product.precio || '',
+      en_oferta: product.en_oferta === 'SI' ? 'SI' : 'NO',
+      precio_oferta: product.precio_oferta || '',
+      consultar_precio:
+        product.consultar_precio === 'SI' || product.precio_tipo !== 'CONFIRMADO' ? 'SI' : 'NO',
+    })
+  }
+
+  async function handleSaveInlinePrice() {
+    if (!inlinePrice) return
+    try {
+      const previousRows = products
+      const target = products.find(p => p.id === inlinePrice.id)
+      const nextRows = updateProductPriceInline(products, inlinePrice.id, inlinePrice)
+      const ok = await persist(nextRows, 'Precio actualizado al instante en la tienda.')
+      if (ok) {
+        setUndoState({
+          rows: previousRows,
+          label: `Se actualizó el precio de ${target?.nombre || 'un arreglo'}.`,
+        })
+        setInlinePrice(null)
+      }
+    } catch (err) {
+      const message = err.message || 'Revisa el precio ingresado.'
+      setError(message)
+      onNotify?.(message, 'error')
+    }
+  }
+
+  async function handleUndo() {
+    if (!undoState) return
+    const ok = await persist(undoState.rows, 'Último cambio deshecho.')
+    if (ok) setUndoState(null)
   }
 
   async function handleSaveProduct(draft) {
@@ -244,6 +293,34 @@ export default function ProductsManager({ products = [], categories = [], user, 
         </div>
       </div>
 
+      {/* Barra Deshacer */}
+      {undoState && (
+        <div
+          role="status"
+          className="rounded-2xl border border-[#c8a45c]/60 bg-[#1d170f] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs"
+        >
+          <span className="text-[#efe7d6] min-w-0 truncate">{undoState.label}</span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleUndo}
+              className="min-h-[36px] px-3 rounded-lg bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] font-semibold cursor-pointer disabled:opacity-50"
+            >
+              Deshacer
+            </button>
+            <button
+              type="button"
+              onClick={() => setUndoState(null)}
+              aria-label="Descartar aviso"
+              className="min-w-[32px] min-h-[36px] rounded-lg text-[#b8ad98] hover:text-[#efe7d6] cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Lista de productos */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {filtered.map(product => {
@@ -347,7 +424,97 @@ export default function ProductsManager({ products = [], categories = [], user, 
                   >
                     {product.disponible === 'SI' ? 'Disponible' : 'Agotado'}
                   </button>
+
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => openInlinePrice(product)}
+                    className={`min-h-[34px] px-2.5 rounded-lg text-[11px] border cursor-pointer ${
+                      inlinePrice?.id === product.id
+                        ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-semibold'
+                        : 'bg-[#0c0b0a] border-[#2c271f] text-[#b8ad98] hover:text-[#efe7d6]'
+                    }`}
+                  >
+                    Precio
+                  </button>
                 </div>
+
+                {inlinePrice?.id === product.id && (
+                  <div className="mt-2 rounded-xl border border-[#c8a45c]/40 bg-[#0c0b0a] p-2.5 space-y-2 text-xs">
+                    <label className="inline-flex items-center gap-2 text-[#b8ad98] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={inlinePrice.consultar_precio === 'SI'}
+                        onChange={e =>
+                          setInlinePrice(prev => ({
+                            ...prev,
+                            consultar_precio: e.target.checked ? 'SI' : 'NO',
+                            en_oferta: e.target.checked ? 'NO' : prev.en_oferta,
+                            precio_oferta: e.target.checked ? '' : prev.precio_oferta,
+                          }))
+                        }
+                        className="w-4 h-4 accent-[#c8a45c]"
+                      />
+                      <span>Por cotizar</span>
+                    </label>
+
+                    {inlinePrice.consultar_precio !== 'SI' && (
+                      <div className="space-y-2">
+                        <input
+                          type="text"
+                          inputMode="decimal"
+                          value={inlinePrice.precio}
+                          onChange={e => setInlinePrice(prev => ({ ...prev, precio: e.target.value }))}
+                          placeholder="Precio normal (ej. 90.00)"
+                          className="w-full min-h-[38px] rounded-lg bg-[#16130f] border border-[#2c271f] px-2.5 text-xs text-[#efe7d6] tabular-nums"
+                        />
+                        <label className="inline-flex items-center gap-2 text-[#b8ad98] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={inlinePrice.en_oferta === 'SI'}
+                            onChange={e =>
+                              setInlinePrice(prev => ({
+                                ...prev,
+                                en_oferta: e.target.checked ? 'SI' : 'NO',
+                                precio_oferta: e.target.checked ? prev.precio_oferta : '',
+                              }))
+                            }
+                            className="w-4 h-4 accent-[#c8a45c]"
+                          />
+                          <span>En oferta</span>
+                        </label>
+                        {inlinePrice.en_oferta === 'SI' && (
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={inlinePrice.precio_oferta}
+                            onChange={e => setInlinePrice(prev => ({ ...prev, precio_oferta: e.target.value }))}
+                            placeholder="Precio de oferta (ej. 75.00)"
+                            className="w-full min-h-[38px] rounded-lg bg-[#16130f] border border-[#c8a45c]/60 px-2.5 text-xs text-[#efe7d6] tabular-nums"
+                          />
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex justify-end gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setInlinePrice(null)}
+                        className="min-h-[34px] px-2.5 rounded-lg border border-[#2c271f] text-[11px] text-[#b8ad98] cursor-pointer"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={handleSaveInlinePrice}
+                        className="min-h-[34px] px-3 rounded-lg bg-[#16130f] border border-[#c8a45c] text-[11px] font-semibold text-[#e2c585] cursor-pointer disabled:opacity-50"
+                      >
+                        Guardar
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </article>
           )

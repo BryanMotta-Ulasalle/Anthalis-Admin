@@ -14,6 +14,7 @@ import {
   slugifyId,
   summarizeAdminProducts,
   toggleProductFlag,
+  updateProductPriceInline,
   upsertProduct,
   validateProductDraftTabs,
 } from '../src/features/admin/productModel.js'
@@ -116,4 +117,42 @@ test('validateProductDraftTabs detecta errores por pestaña', () => {
     estilo_ramo: 'redondo',
   })
   assert.deepEqual(okErrors, { basico: [], precios: [], flores: [], personalizacion: [] })
+})
+
+test('updateProductPriceInline valida precio normal, oferta y modo Por cotizar', () => {
+  const rows = backup.productos.slice(0, 2)
+  const targetId = rows[0].id
+
+  const withOffer = updateProductPriceInline(rows, targetId, {
+    precio: '120.00',
+    en_oferta: 'SI',
+    precio_oferta: '99.00',
+    consultar_precio: 'NO',
+  })
+  assert.equal(withOffer[0].precio, '120.00')
+  assert.equal(withOffer[0].en_oferta, 'SI')
+  assert.equal(withOffer[0].precio_oferta, '99.00')
+  assert.equal(withOffer[0].precio_tipo, 'CONFIRMADO')
+
+  assert.throws(
+    () =>
+      updateProductPriceInline(rows, targetId, {
+        precio: '100.00',
+        en_oferta: 'SI',
+        precio_oferta: '100.00',
+        consultar_precio: 'NO',
+      }),
+    /menor que el precio normal/i,
+  )
+
+  const quoted = updateProductPriceInline(withOffer, targetId, {
+    precio: '120.00',
+    en_oferta: 'SI',
+    precio_oferta: '99.00',
+    consultar_precio: 'SI',
+  })
+  assert.equal(quoted[0].consultar_precio, 'SI')
+  assert.equal(quoted[0].precio_tipo, 'PENDIENTE')
+  assert.equal(quoted[0].en_oferta, 'NO')
+  assert.equal(quoted[0].precio_oferta, '')
 })
