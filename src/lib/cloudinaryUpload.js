@@ -79,35 +79,23 @@ export async function compressImageToWebp(file, { maxSize = 1254, quality = 0.86
 }
 
 async function requestUploadSignature({ folder, idToken, signEndpoint, fetcher }) {
-  const endpoints = signEndpoint
-    ? [signEndpoint]
-    : ['/api/cloudinary-sign', '/.netlify/functions/cloudinary-sign']
-
-  let lastError = 'No se pudo autorizar la subida de imagen'
-  for (const endpoint of endpoints) {
-    const response = await fetcher(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${idToken}`,
-      },
-      body: JSON.stringify({ folder }),
-    })
-    const contentType = response.headers?.get?.('content-type') || ''
-    if (response.status === 404 || (!contentType.includes('application/json') && response.ok)) {
-      continue
-    }
-    const data = await response.json().catch(() => ({}))
-    if (!response.ok) {
-      throw new Error(data.error || lastError)
-    }
-    return data
+  const response = await fetcher(signEndpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify({ folder }),
+  })
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(data.error || 'No se pudo autorizar la subida de imagen')
   }
-  throw new Error(lastError)
+  return data
 }
 
 /**
- * Solicita una firma temporal a la función serverless (Cloudflare Pages o Netlify)
+ * Solicita una firma temporal a la Cloudflare Pages Function (/api/cloudinary-sign)
  * y sube la imagen directo a Cloudinary.
  */
 export async function uploadImageToCloudinary(
@@ -115,7 +103,7 @@ export async function uploadImageToCloudinary(
   {
     folder = 'anthalis/productos',
     getIdToken,
-    signEndpoint = '',
+    signEndpoint = '/api/cloudinary-sign',
     fetcher = fetch,
     squareCrop = false,
   } = {},

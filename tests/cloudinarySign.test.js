@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isAllowedFolder, signCloudinaryParams, verifyFirebaseIdToken } from '../netlify/functions/cloudinary-sign.js'
-import { signCloudinaryParamsWeb } from '../functions/api/cloudinary-sign.js'
+import { isAllowedFolder, signCloudinaryParamsWeb, verifyFirebaseIdToken } from '../functions/api/cloudinary-sign.js'
 import { computeImageCrop } from '../src/lib/cloudinaryUpload.js'
 import { validateSection } from '../src/utils/content.js'
 
@@ -12,11 +11,11 @@ test('isAllowedFolder solo permite carpetas de Anthalis', () => {
   assert.equal(isAllowedFolder(''), false)
 })
 
-test('signCloudinaryParams y signCloudinaryParamsWeb generan la misma firma SHA-1', async () => {
-  const sig = signCloudinaryParams({ timestamp: 1700000000, folder: 'anthalis/productos' }, 'mi-secreto')
-  const webSig = await signCloudinaryParamsWeb({ folder: 'anthalis/productos', timestamp: 1700000000 }, 'mi-secreto')
-  assert.equal(sig.length, 40)
-  assert.equal(webSig, sig)
+test('signCloudinaryParamsWeb genera firma SHA-1 determinista independiente del orden', async () => {
+  const sigA = await signCloudinaryParamsWeb({ timestamp: 1700000000, folder: 'anthalis/productos' }, 'mi-secreto')
+  const sigB = await signCloudinaryParamsWeb({ folder: 'anthalis/productos', timestamp: 1700000000 }, 'mi-secreto')
+  assert.equal(sigA.length, 40)
+  assert.equal(sigA, sigB)
 })
 
 test('verifyFirebaseIdToken valida correo administrador', async () => {
