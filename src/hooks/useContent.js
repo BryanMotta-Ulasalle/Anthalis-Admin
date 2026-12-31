@@ -6,17 +6,23 @@ import {
   CATALOG_UPDATED_EVENT,
   isFirebaseConfigured,
   loadCatalogFromFirestore,
+  readInitialCatalogFromCache,
 } from '../lib/catalogStore.js'
 
 export function useContent() {
-  const [content, setContent] = useState(() =>
-    Object.fromEntries(
+  const [content, setContent] = useState(() => {
+    const initial = Object.fromEntries(
       Object.entries(backup).map(([key, rows]) => [
         key,
         { rows, source: sources[key] ? 'backup' : 'demo', stale: Boolean(sources[key]), updatedAt: null },
       ]),
-    ),
-  )
+    )
+    if (isFirebaseConfigured()) {
+      const cached = readInitialCatalogFromCache()
+      if (cached) return { ...initial, ...cached }
+    }
+    return initial
+  })
 
   useEffect(() => {
     let active = true

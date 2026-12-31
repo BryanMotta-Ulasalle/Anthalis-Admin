@@ -1,7 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { backup } from '../src/config/data.js'
-import { loadCatalogFromFirestore, saveSectionToFirestore } from '../src/lib/catalogStore.js'
+import {
+  loadCatalogFromFirestore,
+  readInitialCatalogFromCache,
+  saveSectionToFirestore,
+} from '../src/lib/catalogStore.js'
 
 function createMemoryStorage() {
   const store = new Map()
@@ -58,6 +62,10 @@ test('saveSectionToFirestore valida, persiste y actualiza _meta y caché', async
   assert.equal(saved.updatedAt, 5000)
   assert.equal(docs.get('_meta').version, 5000)
   assert.equal(docs.get('preguntas').rows.at(-1).respuesta, 'Respuesta actualizada.')
+
+  const initialCache = readInitialCatalogFromCache({ storage })
+  assert.equal(initialCache.preguntas.rows.at(-1).respuesta, 'Respuesta actualizada.')
+  assert.equal(initialCache.preguntas.source, 'firestore-cache')
 
   await assert.rejects(
     () => saveSectionToFirestore('preguntas', [{ id: 'x', pregunta: '', respuesta: '', orden: '1', visible: 'SI', catalogo: '2027' }], { adapter, storage }),

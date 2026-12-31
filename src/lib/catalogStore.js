@@ -184,4 +184,30 @@ export function clearFirestoreCatalogCache(storage = defaultStorage()) {
   }
 }
 
+/**
+ * Lee de forma síncrona las secciones ya cacheadas en localStorage para el primer render,
+ * evitando el parpadeo de datos/imágenes anteriores de catalog.json al recargar la página.
+ */
+export function readInitialCatalogFromCache({
+  storage = defaultStorage(),
+  sections = Object.keys(backup),
+} = {}) {
+  if (!storage) return null
+  const result = {}
+  let foundAny = false
+  for (const section of sections) {
+    const cached = readCachedSection(storage, section)
+    if (cached) {
+      foundAny = true
+      result[section] = {
+        rows: cached.rows,
+        source: 'firestore-cache',
+        updatedAt: cached.updatedAt,
+        stale: false,
+      }
+    }
+  }
+  return foundAny ? result : null
+}
+
 export { isFirebaseConfigured }
