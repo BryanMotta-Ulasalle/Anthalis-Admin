@@ -1,3 +1,4 @@
+import { backup } from '../../config/data.js'
 import { validateSection } from '../../utils/content.js'
 import { slugifyId } from './productModel.js'
 
@@ -108,4 +109,12 @@ export function upsertOrderedRow(section, rows, draft, originalId = '') {
 export function deleteOrderedRow(section, rows, id) {
   const next = rows.filter(row => row.id !== id)
   return validateSection(section, reindexOrder(next))
+}
+
+export function buildCatalogBackupJson(content = {}, sectionKeys = Object.keys(backup)) {
+  const payload = {}
+  for (const section of sectionKeys) {
+    payload[section] = Array.isArray(content?.[section]?.rows) ? content[section].rows : []
+  }
+  return JSON.stringify(payload, null, 2)
 }

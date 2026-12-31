@@ -20,10 +20,35 @@ function loadImageElement(file) {
 }
 
 /**
- * Redimensiona proporcionalmente (máx. 1254px) y convierte la imagen a WebP
+ * Calcula las coordenadas de origen y destino para redimensionar proporcionalmente
+ * o aplicar un recorte cuadrado centrado (1:1).
+ */
+export function computeImageCrop(naturalWidth, naturalHeight, { maxSize = 1254, squareCrop = false } = {}) {
+  const w = Math.max(1, naturalWidth || 1)
+  const h = Math.max(1, naturalHeight || 1)
+  if (squareCrop) {
+    const side = Math.min(w, h)
+    const sx = Math.floor((w - side) / 2)
+    const sy = Math.floor((h - side) / 2)
+    const target = Math.max(1, Math.min(maxSize, side))
+    return { sx, sy, sw: side, sh: side, dw: target, dh: target }
+  }
+  const scale = Math.min(1, maxSize / Math.max(w, h))
+  return {
+    sx: 0,
+    sy: 0,
+    sw: w,
+    sh: h,
+    dw: Math.max(1, Math.round(w * scale)),
+    dh: Math.max(1, Math.round(h * scale)),
+  }
+}
+
+/**
+ * Redimensiona proporcionalmente (máx. 1254px) o recorta a 1:1 y convierte la imagen a WebP
  * en el propio navegador para ahorrar cuota de Cloudinary y acelerar la carga móvil.
  */
-export async function compressImageToWebp(file, { maxSize = 1254, quality = 0.86 } = {}) {
+export async function compressImageToWebp(file, { maxSize = 1254, quality = 0.86, squareCrop = false } = {}) {
   if (!file) throw new Error('Selecciona una imagen')
   if (file.type && !ACCEPTED_TYPES.has(file.type)) {
     throw new Error('Formato no compatible. Usa JPG, PNG, WebP o AVIF')
@@ -34,16 +59,17 @@ export async function compressImageToWebp(file, { maxSize = 1254, quality = 0.86
   if (typeof document === 'undefined') return file
 
   const img = await loadImageElement(file)
-  const scale = Math.min(1, maxSize / Math.max(img.naturalWidth || 1, img.naturalHeight || 1))
-  const width = Math.max(1, Math.round((img.naturalWidth || 1) * scale))
-  const height = Math.max(1, Math.round((img.naturalHeight || 1) * scale))
+  const { sx, sy, sw, sh, dw, dh } = computeImageCrop(img.naturalWidth, img.naturalHeight, {
+    maxSize,
+    squareCrop,
+  })
 
   const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
+  canvas.width = dw
+  canvas.height = dh
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('El navegador no pudo procesar la imagen')
-  ctx.drawImage(img, 0, 0, width, height)
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh)
 
   const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality))
   if (!blob) throw new Error('No se pudo comprimir la imagen a WebP')
@@ -91,13 +117,14 @@ export async function uploadImageToCloudinary(
     getIdToken,
     signEndpoint = '',
     fetcher = fetch,
+    squareCrop = false,
   } = {},
 ) {
   if (typeof getIdToken !== 'function') {
     throw new Error('Falta autenticación para subir imágenes')
   }
 
-  const prepared = await compressImageToWebp(file)
+  const prepared = await compressImageToWebp(file, { squareCrop })
   const idToken = await getIdToken()
   if (!idToken) throw new Error('Tu sesión expiró; vuelve a iniciar sesión')
 

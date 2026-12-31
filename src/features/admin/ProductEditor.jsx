@@ -13,6 +13,7 @@ import {
   serializeFlowerQuantities,
   serializeFlowersAndColors,
   slugifyId,
+  validateProductDraftTabs,
 } from './productModel.js'
 
 const TABS = [
@@ -61,12 +62,29 @@ export default function ProductEditor({
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [showMobilePreview, setShowMobilePreview] = useState(false)
   const [confirmExit, setConfirmExit] = useState(false)
+  const [squareCrop, setSquareCrop] = useState(true)
+  const [attemptedSave, setAttemptedSave] = useState(false)
 
   const initialSnapshot = useMemo(() => JSON.stringify(initialProduct), [initialProduct])
   const isDirty = useMemo(() => {
     const { _idTouched, ...cleanDraft } = draft
     return JSON.stringify(cleanDraft) !== initialSnapshot
   }, [draft, initialSnapshot])
+  const tabErrors = useMemo(() => validateProductDraftTabs(draft), [draft])
+  const showTabDot = tabId => {
+    if (tabId === 'basico' && isNew && !attemptedSave && !String(draft.nombre || '').trim()) {
+      return tabErrors.basico.some(msg => !msg.includes('Falta el nombre'))
+    }
+    return (tabErrors[tabId] || []).length > 0
+  }
+  const activeTabError = (() => {
+    const list = tabErrors[tab] || []
+    if (!list.length) return ''
+    if (tab === 'basico' && isNew && !attemptedSave && !String(draft.nombre || '').trim()) {
+      return list.find(msg => !msg.includes('Falta el nombre')) || ''
+    }
+    return list[0]
+  })()
 
   useEffect(() => {
     onDirtyChange?.(isDirty)
@@ -151,6 +169,7 @@ export default function ProductEditor({
       const url = await uploadImageToCloudinary(file, {
         folder: 'anthalis/productos',
         getIdToken: () => user.getIdToken(),
+        squareCrop,
       })
       setField('imagen', url)
     } catch (err) {
@@ -238,24 +257,42 @@ export default function ProductEditor({
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`min-h-[40px] rounded-lg text-xs font-medium transition cursor-pointer ${
+                className={`min-h-[40px] rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                   tab === item.id
                     ? 'bg-[#d8d2c7] text-[#2b241c] font-bold'
                     : 'text-[#b8ad98] hover:text-[#efe7d6]'
                 }`}
               >
-                {item.label}
+                <span>{item.label}</span>
+                {showTabDot(item.id) && (
+                  <span
+                    aria-label="Pestaña con observaciones"
+                    className="w-2 h-2 rounded-full bg-red-400 shrink-0"
+                  />
+                )}
               </button>
             ))}
           </div>
+
+          {activeTabError && (
+            <p role="alert" className="rounded-xl border border-red-500/35 bg-red-950/30 px-3 py-2 text-[11px] text-red-200">
+              {activeTabError}
+            </p>
+          )}
 
           {tab === 'basico' && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <label className="block space-y-1">
-                  <span className="text-xs text-[#b8ad98]">Nombre del arreglo *</span>
+                  <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
+                    <span>Nombre del arreglo *</span>
+                    <span className="tabular-nums text-[11px] text-[#8f8574]">
+                      {String(draft.nombre || '').length} / 100
+                    </span>
+                  </div>
                   <input
                     type="text"
+                    maxLength={100}
                     value={draft.nombre}
                     onChange={e => {
                       const nombre = e.target.value
@@ -283,7 +320,12 @@ export default function ProductEditor({
               </div>
 
               <label className="block space-y-1">
-                <span className="text-xs text-[#b8ad98]">Descripción (máx. 300 caracteres)</span>
+                <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
+                  <span>Descripción</span>
+                  <span className="tabular-nums text-[11px] text-[#8f8574]">
+                    {String(draft.descripcion || '').length} / 300
+                  </span>
+                </div>
                 <textarea
                   rows={3}
                   maxLength={300}
@@ -309,6 +351,15 @@ export default function ProductEditor({
                     />
                   </label>
                 </div>
+                <label className="inline-flex items-center gap-2 text-[11px] text-[#b8ad98] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={squareCrop}
+                    onChange={e => setSquareCrop(e.target.checked)}
+                    className="w-4 h-4 accent-[#c8a45c]"
+                  />
+                  <span>Recorte cuadrado 1:1 (recomendado)</span>
+                </label>
                 {uploadError && <p className="text-xs text-red-300">{uploadError}</p>}
                 <input
                   type="text"
@@ -881,7 +932,10 @@ export default function ProductEditor({
 
             <button
               type="button"
-              onClick={() => onSave(draft)}
+              onClick={() => {
+                setAttemptedSave(true)
+                onSave(draft)
+              }}
               disabled={saving || uploading}
               className="min-h-[48px] px-6 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-[#e2c585] text-sm font-semibold hover:bg-[#1d1810] disabled:opacity-50 cursor-pointer"
             >

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import {
+  buildCatalogBackupJson,
   createEmptyFaq,
   deleteOrderedRow,
   moveItem,
@@ -20,7 +21,7 @@ const BUSINESS_LABELS = {
   ciudad: 'Ciudad',
 }
 
-export default function BusinessFaqManager({ businessRows = [], infoRows = [], faqRows = [], onNotify }) {
+export default function BusinessFaqManager({ businessRows = [], infoRows = [], faqRows = [], content, onNotify }) {
   const [subTab, setSubTab] = useState('negocio')
   const [businessDraft, setBusinessDraft] = useState(businessRows)
   const [infoDraft, setInfoDraft] = useState(infoRows)
@@ -51,6 +52,28 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
     } finally {
       setSaving(false)
     }
+  }
+
+  function handleDownloadBackup() {
+    const json = buildCatalogBackupJson(
+      content || {
+        negocio: { rows: businessRows },
+        informacion: { rows: infoRows },
+        preguntas: { rows: faqRows },
+      },
+    )
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const dateStamp = new Date().toISOString().slice(0, 10)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `anthalis-respaldo-${dateStamp}.json`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    setNotice('Respaldo JSON descargado.')
+    onNotify?.('Respaldo JSON descargado.', 'success')
   }
 
   return (
@@ -100,7 +123,29 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {businessDraft.map(row => {
               const isLong = ['presentacion', 'mensaje_inicial', 'direccion'].includes(row.clave)
-              return (
+              function handleDownloadBackup() {
+    const json = buildCatalogBackupJson(
+      content || {
+        negocio: { rows: businessRows },
+        informacion: { rows: infoRows },
+        preguntas: { rows: faqRows },
+      },
+    )
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const dateStamp = new Date().toISOString().slice(0, 10)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `anthalis-respaldo-${dateStamp}.json`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+    setNotice('Respaldo JSON descargado.')
+    onNotify?.('Respaldo JSON descargado.', 'success')
+  }
+
+  return (
                 <label key={row.clave} className={`block space-y-1 ${isLong ? 'sm:col-span-2' : ''}`}>
                   <span className="text-xs font-medium text-[#b8ad98]">
                     {BUSINESS_LABELS[row.clave] || row.clave}
@@ -134,6 +179,24 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
             </button>
           </div>
         </form>
+      )}
+
+      {subTab === 'negocio' && (
+        <section className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="space-y-0.5">
+            <h3 className="font-serif text-base text-[#e2c585]">Respaldo de seguridad</h3>
+            <p className="text-xs text-[#b8ad98]">
+              Descarga una copia completa de las 9 secciones del catálogo actual en formato JSON.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleDownloadBackup}
+            className="min-h-[44px] px-4 rounded-xl bg-[#0c0b0a] border border-[#c8a45c] text-xs font-semibold text-[#e2c585] hover:bg-[#1d1810] shrink-0 cursor-pointer"
+          >
+            Descargar respaldo (.json)
+          </button>
+        </section>
       )}
 
       {subTab === 'informacion' && (
@@ -183,7 +246,12 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
           {editingFaq && (
             <div className="rounded-2xl border border-[#c8a45c]/50 bg-[#16130f] p-4 space-y-3">
               <label className="block space-y-1">
-                <span className="text-xs text-[#b8ad98]">Pregunta * (máx. 140)</span>
+                <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
+                  <span>Pregunta *</span>
+                  <span className="tabular-nums text-[11px] text-[#8f8574]">
+                    {String(editingFaq.row.pregunta || '').length} / 140
+                  </span>
+                </div>
                 <input
                   type="text"
                   maxLength={140}

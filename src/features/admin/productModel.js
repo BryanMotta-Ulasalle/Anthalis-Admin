@@ -1,5 +1,6 @@
 import { customizationFields } from '../../config/customizationFields.js'
-import { validateSection } from '../../utils/content.js'
+import { priceCents, validateSection } from '../../utils/content.js'
+import { cloudinaryImageUrl } from '../../utils/imageSource.js'
 import { preferenceColors, wrappingColors } from '../bouquet-search/flowerFilters.js'
 
 export const PRODUCT_TYPES = [
@@ -228,4 +229,70 @@ export function summarizeAdminProducts(rows = []) {
   }
 
   return { total: rows.length, visibles, ocultos, agotados, ofertas, cotizar }
+}
+
+const IMAGE_KEY_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const FLOWER_QTY_RE = /^\s*[^:|]+:\s*(?:[1-9]\d{0,3}(?:\s+(?:unidad(?:es)?|flor(?:es)?|varas?))?|\?)\s*$/i
+
+export function validateProductDraftTabs(draft = {}) {
+  const errors = { basico: [], precios: [], flores: [], personalizacion: [] }
+
+  const nombre = String(draft.nombre ?? '').trim()
+  if (!nombre) errors.basico.push('Falta el nombre del arreglo.')
+  else if (nombre.length > 100) errors.basico.push('El nombre no debe superar 100 caracteres.')
+
+  const descripcion = String(draft.descripcion ?? '')
+  if (descripcion.length > 300) errors.basico.push('La descripción no debe superar 300 caracteres.')
+
+  const imagen = String(draft.imagen ?? '').trim()
+  if (imagen && !IMAGE_KEY_RE.test(imagen) && !cloudinaryImageUrl(imagen)) {
+    errors.basico.push('Usa una clave local válida o una URL HTTPS de Cloudinary.')
+  }
+
+  const precio = String(draft.precio ?? '').trim()
+  let normalCents = null
+  if (precio) {
+    try {
+      normalCents = priceCents(precio)
+    } catch {
+      errors.precios.push('El precio normal no tiene un formato válido (ej. 90.00).')
+    }
+  }
+
+  const isQuote = draft.consultar_precio === 'SI' || draft.precio_tipo !== 'CONFIRMADO'
+  if (!isQuote && draft.en_oferta === 'SI') {
+    const oferta = String(draft.precio_oferta ?? '').trim()
+    if (!oferta) {
+      errors.precios.push('Ingresa un precio de oferta o desactiva la oferta.')
+    } else {
+      try {
+        const offerCents = priceCents(oferta)
+        if (offerCents <= 0) errors.precios.push('El precio de oferta debe ser mayor a 0.')
+        else if (normalCents !== null && offerCents >= normalCents) {
+          errors.precios.push('La oferta debe ser menor que el precio normal.')
+        }
+      } catch {
+        errors.precios.push('El precio de oferta no tiene un formato válido (ej. 75.00).')
+      }
+    }
+  }
+
+  const cantidades = String(draft.flores_cantidades ?? '').trim()
+  if (cantidades && cantidades.split('|').some(part => !FLOWER_QTY_RE.test(part))) {
+    errors.flores.push('Revisa el formato de cantidades (ej. Rosas: 12 unidades).')
+  }
+
+  const estilo = String(draft.estilo_ramo ?? '').trim().toLowerCase()
+  if (estilo && !['redondo', 'frontal'].includes(estilo)) {
+    errors.personalizacion.push('Estilo de ramo inválido (usa redondo o frontal).')
+  }
+
+  for (const key of ['chocolates_presentacion', 'peluche_presentacion']) {
+    const val = String(draft[key] ?? '').trim().toLowerCase()
+    if (val && !['integrado', 'separado'].includes(val)) {
+      errors.personalizacion.push('Presentación inválida (usa integrado o separado).')
+    }
+  }
+
+  return errors
 }

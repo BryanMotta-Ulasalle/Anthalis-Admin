@@ -196,6 +196,7 @@ export default function AdminShell({ user, content }) {
             businessRows={content.negocio?.rows ?? []}
             infoRows={content.informacion?.rows ?? []}
             faqRows={content.preguntas?.rows ?? []}
+            content={content}
             onNotify={showToast}
           />
         )}

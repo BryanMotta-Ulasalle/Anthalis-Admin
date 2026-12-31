@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { backup } from '../src/config/data.js'
 import {
+  buildCatalogBackupJson,
   createEmptyCarouselSlide,
   createEmptyFaq,
   createEmptyMoment,
@@ -60,4 +61,14 @@ test('upsertOrderedRow y deleteOrderedRow funcionan para momentos, carrusel y pr
   }
   const faqsNext = upsertOrderedRow('preguntas', backup.preguntas, faqDraft)
   assert.equal(faqsNext.length, backup.preguntas.length + 1)
+})
+
+test('buildCatalogBackupJson genera respaldo JSON con las 9 secciones del catálogo', () => {
+  const content = Object.fromEntries(
+    Object.entries(backup).map(([key, rows]) => [key, { rows }]),
+  )
+  const raw = buildCatalogBackupJson(content)
+  const parsed = JSON.parse(raw)
+  assert.deepEqual(Object.keys(parsed).sort(), Object.keys(backup).sort())
+  assert.equal(parsed.productos.length, backup.productos.length)
 })

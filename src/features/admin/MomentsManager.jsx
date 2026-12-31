@@ -14,6 +14,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [squareCrop, setSquareCrop] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
 
@@ -48,6 +49,7 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
       const url = await uploadImageToCloudinary(file, {
         folder: 'anthalis/momentos',
         getIdToken: () => user.getIdToken(),
+        squareCrop,
       })
       setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: url } }))
     } catch (err) {
@@ -119,6 +121,15 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                 />
               </label>
             </div>
+            <label className="inline-flex items-center gap-2 text-[11px] text-[#b8ad98] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={squareCrop}
+                onChange={e => setSquareCrop(e.target.checked)}
+                className="w-4 h-4 accent-[#c8a45c]"
+              />
+              <span>Recorte cuadrado 1:1</span>
+            </label>
             {editing.row.imagen && (
               <img
                 src={imageFor(editing.row.imagen)}
@@ -136,7 +147,12 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
           </div>
 
           <label className="block space-y-1">
-            <span className="text-xs text-[#b8ad98]">Descripción de la entrega *</span>
+            <div className="flex items-center justify-between gap-2 text-xs text-[#b8ad98]">
+              <span>Descripción de la entrega *</span>
+              <span className="tabular-nums text-[11px] text-[#8f8574]">
+                {String(editing.row.descripcion || '').length} / 300
+              </span>
+            </div>
             <textarea
               rows={2}
               maxLength={300}

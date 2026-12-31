@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { isAllowedFolder, signCloudinaryParams, verifyFirebaseIdToken } from '../netlify/functions/cloudinary-sign.js'
 import { signCloudinaryParamsWeb } from '../functions/api/cloudinary-sign.js'
+import { computeImageCrop } from '../src/lib/cloudinaryUpload.js'
 import { validateSection } from '../src/utils/content.js'
 
 test('isAllowedFolder solo permite carpetas de Anthalis', () => {
@@ -53,4 +54,15 @@ test('momentos admite enlaces HTTPS públicos de Cloudinary además de claves lo
     },
   ])
   assert.equal(rows[0].imagen, 'https://res.cloudinary.com/demo/image/upload/v1/anthalis/momentos/ramo.webp')
+})
+
+test('computeImageCrop calcula redimensión proporcional y recorte cuadrado 1:1 centrado', () => {
+  const prop = computeImageCrop(2000, 1000, { maxSize: 1000, squareCrop: false })
+  assert.deepEqual(prop, { sx: 0, sy: 0, sw: 2000, sh: 1000, dw: 1000, dh: 500 })
+
+  const squareLand = computeImageCrop(1600, 1200, { maxSize: 1000, squareCrop: true })
+  assert.deepEqual(squareLand, { sx: 200, sy: 0, sw: 1200, sh: 1200, dw: 1000, dh: 1000 })
+
+  const squarePort = computeImageCrop(800, 1200, { maxSize: 1254, squareCrop: true })
+  assert.deepEqual(squarePort, { sx: 0, sy: 200, sw: 800, sh: 800, dw: 800, dh: 800 })
 })

@@ -15,6 +15,7 @@ import {
   summarizeAdminProducts,
   toggleProductFlag,
   upsertProduct,
+  validateProductDraftTabs,
 } from '../src/features/admin/productModel.js'
 
 test('slugifyId y generateUniqueProductId generan slugs limpios y únicos', () => {
@@ -84,4 +85,35 @@ test('filterAdminProducts filtra por texto, colección y estado', () => {
   assert.equal(copy.visible, 'NO')
   assert.notEqual(copy.id, 'a')
   assert.equal(duplicateProductDraft(rows, 'inexistente'), null)
+})
+
+test('validateProductDraftTabs detecta errores por pestaña', () => {
+  const draft = {
+    ...createEmptyProduct('suspiros'),
+    nombre: '',
+    imagen: 'http://sitio-no-seguro.com/foto.jpg',
+    precio: '90.00',
+    en_oferta: 'SI',
+    precio_oferta: '100.00',
+    flores_cantidades: 'Rosas sin formato',
+    estilo_ramo: 'triangular',
+  }
+
+  const errors = validateProductDraftTabs(draft)
+  assert.ok(errors.basico.length >= 2)
+  assert.equal(errors.precios.length, 1)
+  assert.match(errors.precios[0], /menor que el precio normal/i)
+  assert.equal(errors.flores.length, 1)
+  assert.equal(errors.personalizacion.length, 1)
+
+  const okErrors = validateProductDraftTabs({
+    ...createEmptyProduct('suspiros'),
+    nombre: 'Suspiros Especial',
+    precio: '90.00',
+    en_oferta: 'SI',
+    precio_oferta: '75.00',
+    flores_cantidades: 'Rosas: 12 unidades',
+    estilo_ramo: 'redondo',
+  })
+  assert.deepEqual(okErrors, { basico: [], precios: [], flores: [], personalizacion: [] })
 })
