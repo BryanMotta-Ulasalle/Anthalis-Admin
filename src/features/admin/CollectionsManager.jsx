@@ -12,7 +12,7 @@ import {
   upsertOrderedRow,
 } from './sectionsModel.js'
 
-export default function CollectionsManager({ mainCategories = [], categories = [], user }) {
+export default function CollectionsManager({ mainCategories = [], categories = [], user, onNotify }) {
   const [subTab, setSubTab] = useState('subcategorias')
   const [editing, setEditing] = useState(null) // { section, row, isNew, originalId }
   const [saving, setSaving] = useState(false)
@@ -32,9 +32,12 @@ export default function CollectionsManager({ mainCategories = [], categories = [
     try {
       await saveSectionToFirestore(section, rows)
       setNotice(message)
+      onNotify?.(message, 'success')
       return true
     } catch (err) {
-      setError(err.message || 'No se pudieron guardar los cambios.')
+      const errMsg = err.message || 'No se pudieron guardar los cambios.'
+      setError(errMsg)
+      onNotify?.(errMsg, 'error')
       return false
     } finally {
       setSaving(false)

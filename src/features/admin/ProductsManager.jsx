@@ -17,7 +17,9 @@ import ProductEditor from './ProductEditor.jsx'
 import {
   createEmptyProduct,
   deleteProduct,
+  duplicateProductDraft,
   filterAdminProducts,
+  summarizeAdminProducts,
   toggleProductFlag,
   upsertProduct,
 } from './productModel.js'
@@ -31,7 +33,7 @@ const STATUS_FILTERS = [
   { id: 'cotizar', label: 'Por cotizar' },
 ]
 
-export default function ProductsManager({ products = [], categories = [], user }) {
+export default function ProductsManager({ products = [], categories = [], user, onNotify, onDirtyChange }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('todos')
   const [status, setStatus] = useState('todos')
@@ -45,6 +47,8 @@ export default function ProductsManager({ products = [], categories = [], user }
     [categories],
   )
 
+  const summary = useMemo(() => summarizeAdminProducts(products), [products])
+
   const filtered = useMemo(
     () => filterAdminProducts(products, { query, category, status }),
     [products, query, category, status],
@@ -57,9 +61,12 @@ export default function ProductsManager({ products = [], categories = [], user }
     try {
       await saveSectionToFirestore('productos', nextRows)
       setNotice(successMessage)
+      onNotify?.(successMessage, 'success')
       return true
     } catch (err) {
-      setError(err.message || 'No se pudieron guardar los cambios en Firestore.')
+      const message = err.message || 'No se pudieron guardar los cambios en Firestore.'
+      setError(message)
+      onNotify?.(message, 'error')
       return false
     } finally {
       setSaving(false)
@@ -78,16 +85,32 @@ export default function ProductsManager({ products = [], categories = [], user }
         nextRows,
         editing.isNew ? 'Arreglo creado y publicado en la tienda.' : 'Cambios guardados en la tienda.',
       )
-      if (ok) setEditing(null)
+      if (ok) {
+        onDirtyChange?.(false)
+        setEditing(null)
+      }
     } catch (err) {
-      setError(err.message || 'Revisa los campos del producto.')
+      const message = err.message || 'Revisa los campos del producto.'
+      setError(message)
+      onNotify?.(message, 'error')
     }
   }
 
   async function handleDeleteProduct(id) {
     const nextRows = deleteProduct(products, id)
     const ok = await persist(nextRows, 'Arreglo eliminado del catálogo.')
-    if (ok) setEditing(null)
+    if (ok) {
+      onDirtyChange?.(false)
+      setEditing(null)
+    }
+  }
+
+  function handleDuplicateProduct(id) {
+    const copy = duplicateProductDraft(products, id)
+    if (!copy) return
+    setError('')
+    setNotice('')
+    setEditing({ product: copy, isNew: true, originalId: '' })
   }
 
   if (editing) {
@@ -101,8 +124,10 @@ export default function ProductsManager({ products = [], categories = [], user }
         error={error}
         onSave={handleSaveProduct}
         onDelete={handleDeleteProduct}
+        onDirtyChange={onDirtyChange}
         onCancel={() => {
           setError('')
+          onDirtyChange?.(false)
           setEditing(null)
         }}
       />
@@ -147,6 +172,35 @@ export default function ProductsManager({ products = [], categories = [], user }
           {error}
         </div>
       )}
+
+      {/* Resumen rápido clicable */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        {[
+          { id: 'visibles', label: 'Visibles', value: summary.visibles, accent: 'text-emerald-300' },
+          { id: 'ocultos', label: 'Ocultos', value: summary.ocultos, accent: 'text-[#b8ad98]' },
+          { id: 'agotados', label: 'Agotados', value: summary.agotados, accent: 'text-amber-300' },
+          { id: 'oferta', label: 'Ofertas', value: summary.ofertas, accent: 'text-[#e2c585]' },
+        ].map(kpi => {
+          const active = status === kpi.id
+          return (
+            <button
+              key={kpi.id}
+              type="button"
+              onClick={() => setStatus(active ? 'todos' : kpi.id)}
+              className={`min-h-[60px] rounded-2xl border px-3.5 py-2.5 text-left transition cursor-pointer ${
+                active
+                  ? 'bg-[#1f1a13] border-[#c8a45c]'
+                  : 'bg-[#16130f] border-[#2c271f] hover:border-[#7a5f2c]'
+              }`}
+            >
+              <span className={`block text-xl font-bold tabular-nums leading-tight ${kpi.accent}`}>
+                {kpi.value}
+              </span>
+              <span className="block text-[11px] text-[#b8ad98]">{kpi.label}</span>
+            </button>
+          )
+        })}
+      </div>
 
       {/* Buscador y filtros */}
       <div className="rounded-2xl border border-[#2c271f] bg-[#16130f] p-3.5 space-y-3">
@@ -218,17 +272,26 @@ export default function ProductsManager({ products = [], categories = [], user }
                       {product.talla ? ` · ${product.talla}` : ''}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setError('')
-                      setNotice('')
-                      setEditing({ product, isNew: false, originalId: product.id })
-                    }}
-                    className="min-h-[36px] px-3 rounded-lg border border-[#c8a45c]/70 text-xs text-[#e2c585] hover:bg-[#1d1810] shrink-0 cursor-pointer"
-                  >
-                    Editar
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleDuplicateProduct(product.id)}
+                      className="min-h-[36px] px-2.5 rounded-lg border border-[#2c271f] bg-[#0c0b0a] text-[11px] text-[#b8ad98] hover:text-[#efe7d6] hover:border-[#c8a45c]/50 cursor-pointer"
+                    >
+                      Duplicar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setError('')
+                        setNotice('')
+                        setEditing({ product, isNew: false, originalId: product.id })
+                      }}
+                      className="min-h-[36px] px-3 rounded-lg border border-[#c8a45c]/70 text-xs text-[#e2c585] hover:bg-[#1d1810] cursor-pointer"
+                    >
+                      Editar
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">

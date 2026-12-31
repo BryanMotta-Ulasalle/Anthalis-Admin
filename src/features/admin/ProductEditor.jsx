@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
 import ProductCardPreview from './ProductCardPreview.jsx'
 import {
@@ -49,6 +49,7 @@ export default function ProductEditor({
   onSave,
   onDelete,
   onCancel,
+  onDirtyChange,
 }) {
   const [draft, setDraft] = useState(initialProduct)
   const [tab, setTab] = useState('basico')
@@ -58,6 +59,27 @@ export default function ProductEditor({
   const [qtyFlower, setQtyFlower] = useState('Rosas')
   const [qtyAmount, setQtyAmount] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [showMobilePreview, setShowMobilePreview] = useState(false)
+  const [confirmExit, setConfirmExit] = useState(false)
+
+  const initialSnapshot = useMemo(() => JSON.stringify(initialProduct), [initialProduct])
+  const isDirty = useMemo(() => {
+    const { _idTouched, ...cleanDraft } = draft
+    return JSON.stringify(cleanDraft) !== initialSnapshot
+  }, [draft, initialSnapshot])
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty)
+    return () => onDirtyChange?.(false)
+  }, [isDirty, onDirtyChange])
+
+  function handleRequestCancel() {
+    if (isDirty) {
+      setConfirmExit(true)
+      return
+    }
+    onCancel()
+  }
 
   const setField = (key, value) => setDraft(prev => ({ ...prev, [key]: value }))
   const flowerEntries = parseFlowersAndColors(draft.flores_y_colores)
@@ -141,18 +163,65 @@ export default function ProductEditor({
   return (
     <div className="space-y-5">
       {/* Cabecera de edición */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <button
           type="button"
-          onClick={onCancel}
+          onClick={handleRequestCancel}
           className="min-h-[44px] px-3.5 rounded-xl border border-[#2c271f] bg-[#16130f] text-xs text-[#efe7d6] hover:border-[#c8a45c] cursor-pointer"
         >
           ← Volver a productos
         </button>
-        <h2 className="text-base sm:text-lg font-serif text-[#e2c585] truncate">
-          {isNew ? 'Nuevo arreglo' : draft.nombre || 'Editar arreglo'}
-        </h2>
+
+        <div className="flex items-center gap-2 min-w-0">
+          {isDirty && (
+            <span className="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-950/60 border border-amber-500/40 text-amber-200 shrink-0">
+              Sin guardar
+            </span>
+          )}
+          <h2 className="text-base sm:text-lg font-serif text-[#e2c585] truncate">
+            {isNew ? 'Nuevo arreglo' : draft.nombre || 'Editar arreglo'}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowMobilePreview(prev => !prev)}
+          className="lg:hidden min-h-[40px] px-3 rounded-xl border border-[#c8a45c]/70 bg-[#16130f] text-xs text-[#e2c585] cursor-pointer"
+        >
+          {showMobilePreview ? 'Ocultar tarjeta' : 'Ver tarjeta'}
+        </button>
       </div>
+
+      {confirmExit && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-[#c8a45c]/60 bg-[#1d170f] p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
+        >
+          <span className="text-[#efe7d6]">Tienes cambios sin guardar en este arreglo.</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="min-h-[40px] px-3.5 rounded-xl bg-red-600 text-white font-semibold cursor-pointer"
+            >
+              Salir sin guardar
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmExit(false)}
+              className="min-h-[40px] px-3.5 rounded-xl border border-[#2c271f] bg-[#0c0b0a] text-[#efe7d6] cursor-pointer"
+            >
+              Seguir editando
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showMobilePreview && (
+        <div className="lg:hidden">
+          <ProductCardPreview product={draft} categoryName={activeCategoryName} />
+        </div>
+      )}
 
       {error && (
         <div role="alert" className="rounded-xl border border-red-500/40 bg-red-950/40 p-3.5 text-xs text-red-200">
@@ -821,8 +890,8 @@ export default function ProductEditor({
           </div>
         </div>
 
-        {/* Vista previa en vivo */}
-        <div className="lg:col-span-4 lg:sticky lg:top-20">
+        {/* Vista previa en vivo (escritorio) */}
+        <div className="hidden lg:block lg:col-span-4 lg:sticky lg:top-20">
           <ProductCardPreview product={draft} categoryName={activeCategoryName} />
         </div>
       </div>

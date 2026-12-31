@@ -198,3 +198,34 @@ export function upsertProduct(rows, draft, originalId = '') {
 export function deleteProduct(rows, id) {
   return rows.filter(row => row.id !== id)
 }
+
+export function duplicateProductDraft(rows, id) {
+  const source = rows.find(row => row.id === id)
+  if (!source) return null
+  const baseName = `${source.nombre} (Copia)`.slice(0, 100)
+  return {
+    ...source,
+    id: generateUniqueProductId(`${source.id}-copia`, rows),
+    nombre: baseName,
+    visible: 'NO',
+    fecha_ingreso: new Date().toISOString().slice(0, 10),
+  }
+}
+
+export function summarizeAdminProducts(rows = []) {
+  let visibles = 0
+  let ocultos = 0
+  let agotados = 0
+  let ofertas = 0
+  let cotizar = 0
+
+  for (const row of rows) {
+    if (row.visible === 'SI') visibles++
+    else ocultos++
+    if (row.disponible !== 'SI') agotados++
+    if (row.en_oferta === 'SI') ofertas++
+    if (row.consultar_precio === 'SI' || row.precio_tipo !== 'CONFIRMADO') cotizar++
+  }
+
+  return { total: rows.length, visibles, ocultos, agotados, ofertas, cotizar }
+}

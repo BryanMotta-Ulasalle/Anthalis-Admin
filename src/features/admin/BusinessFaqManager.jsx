@@ -20,7 +20,7 @@ const BUSINESS_LABELS = {
   ciudad: 'Ciudad',
 }
 
-export default function BusinessFaqManager({ businessRows = [], infoRows = [], faqRows = [] }) {
+export default function BusinessFaqManager({ businessRows = [], infoRows = [], faqRows = [], onNotify }) {
   const [subTab, setSubTab] = useState('negocio')
   const [businessDraft, setBusinessDraft] = useState(businessRows)
   const [infoDraft, setInfoDraft] = useState(infoRows)
@@ -41,9 +41,12 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
     try {
       await saveSectionToFirestore(section, rows)
       setNotice(message)
+      onNotify?.(message, 'success')
       return true
     } catch (err) {
-      setError(err.message || 'No se pudieron guardar los cambios.')
+      const errMsg = err.message || 'No se pudieron guardar los cambios.'
+      setError(errMsg)
+      onNotify?.(errMsg, 'error')
       return false
     } finally {
       setSaving(false)

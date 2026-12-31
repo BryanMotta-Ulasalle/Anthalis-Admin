@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   CATALOG_UPDATED_EVENT,
   clearFirestoreCatalogCache,
   loadCatalogFromFirestore,
 } from '../../lib/catalogStore.js'
 import { navigate } from '../../utils/navigation.js'
+import AdminToast from './AdminToast.jsx'
 import { logoutAdmin } from './auth.js'
 import BusinessFaqManager from './BusinessFaqManager.jsx'
 import CarouselManager from './CarouselManager.jsx'
@@ -25,7 +26,32 @@ const ADMIN_TABS = [
 export default function AdminShell({ user, content }) {
   const [activeTab, setActiveTab] = useState('productos')
   const [syncing, setSyncing] = useState(false)
+  const [toast, setToast] = useState(null)
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false)
+  const [pendingTab, setPendingTab] = useState(null)
   const currentTab = ADMIN_TABS.find(tab => tab.id === activeTab) ?? ADMIN_TABS[0]
+
+  const showToast = useCallback((text, type = 'success') => {
+    setToast({ text, type, id: Date.now() })
+  }, [])
+
+  const closeToast = useCallback(() => setToast(null), [])
+
+  function requestTabChange(tabId) {
+    if (tabId === activeTab) return
+    if (hasUnsavedChanges) {
+      setPendingTab(tabId)
+      return
+    }
+    setActiveTab(tabId)
+  }
+
+  function confirmDiscardAndSwitch() {
+    if (!pendingTab) return
+    setHasUnsavedChanges(false)
+    setActiveTab(pendingTab)
+    setPendingTab(null)
+  }
 
   async function handleForceSync() {
     setSyncing(true)
@@ -41,6 +67,9 @@ export default function AdminShell({ user, content }) {
           )
         }
       }
+      showToast('Catálogo sincronizado con Firestore.')
+    } catch (err) {
+      showToast(err?.message || 'No se pudo sincronizar con Firestore.', 'error')
     } finally {
       setSyncing(false)
     }
@@ -78,7 +107,7 @@ export default function AdminShell({ user, content }) {
       </header>
 
       {/* Contenido principal */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-24 space-y-5">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-28 space-y-5">
         <div className="rounded-2xl border border-[#2c271f] bg-[#16130f] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="text-[#b8ad98] truncate">
             Sesión: <strong className="text-[#efe7d6]">{user?.email}</strong>
@@ -98,11 +127,40 @@ export default function AdminShell({ user, content }) {
           </div>
         </div>
 
+        {pendingTab && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-[#c8a45c]/60 bg-[#1d170f] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
+          >
+            <span className="text-[#efe7d6]">
+              Tienes cambios sin guardar en <strong>{currentTab.label}</strong>. ¿Deseas descartarlos y cambiar de sección?
+            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={confirmDiscardAndSwitch}
+                className="min-h-[40px] px-3.5 rounded-xl bg-red-600 text-white font-semibold cursor-pointer"
+              >
+                Descartar y cambiar
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingTab(null)}
+                className="min-h-[40px] px-3.5 rounded-xl border border-[#2c271f] bg-[#0c0b0a] text-[#efe7d6] cursor-pointer"
+              >
+                Seguir editando
+              </button>
+            </div>
+          </div>
+        )}
+
         {activeTab === 'productos' && (
           <ProductsManager
             products={content.productos?.rows ?? []}
             categories={content.categorias?.rows ?? []}
             user={user}
+            onNotify={showToast}
+            onDirtyChange={setHasUnsavedChanges}
           />
         )}
 
@@ -111,6 +169,7 @@ export default function AdminShell({ user, content }) {
             mainCategories={content.categorias_principales?.rows ?? []}
             categories={content.categorias?.rows ?? []}
             user={user}
+            onNotify={showToast}
           />
         )}
 
@@ -120,23 +179,29 @@ export default function AdminShell({ user, content }) {
             products={content.productos?.rows ?? []}
             categories={content.categorias?.rows ?? []}
             user={user}
+            onNotify={showToast}
           />
         )}
 
         {activeTab === 'momentos' && (
-          <MomentsManager moments={content.momentos?.rows ?? []} user={user} />
+          <MomentsManager moments={content.momentos?.rows ?? []} user={user} onNotify={showToast} />
         )}
 
-        {activeTab === 'portada' && <HomeEditor rows={content.portada?.rows ?? []} />}
+        {activeTab === 'portada' && (
+          <HomeEditor rows={content.portada?.rows ?? []} onNotify={showToast} onDirtyChange={setHasUnsavedChanges} />
+        )}
 
         {activeTab === 'negocio' && (
           <BusinessFaqManager
             businessRows={content.negocio?.rows ?? []}
             infoRows={content.informacion?.rows ?? []}
             faqRows={content.preguntas?.rows ?? []}
+            onNotify={showToast}
           />
         )}
       </main>
+
+      <AdminToast toast={toast} onClose={closeToast} />
 
       {/* Navegación inferior fija en móvil */}
       <nav
@@ -150,7 +215,7 @@ export default function AdminShell({ user, content }) {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => requestTabChange(tab.id)}
                 className={`min-h-[44px] px-3.5 rounded-xl text-xs whitespace-nowrap shrink-0 border transition cursor-pointer ${
                   active
                     ? 'bg-[#d8d2c7] text-[#2b241c] border-[#d8d2c7] font-bold'

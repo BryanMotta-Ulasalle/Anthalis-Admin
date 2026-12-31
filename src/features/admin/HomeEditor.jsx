@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { valuesOf } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { updateKeyValueRows } from './sectionsModel.js'
@@ -22,7 +22,7 @@ const FIELD_LABELS = {
   momentos_descripcion: 'Momentos: descripción',
 }
 
-export default function HomeEditor({ rows = [] }) {
+export default function HomeEditor({ rows = [], onNotify, onDirtyChange }) {
   const [draft, setDraft] = useState(rows)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
@@ -31,6 +31,13 @@ export default function HomeEditor({ rows = [] }) {
   useEffect(() => {
     setDraft(rows)
   }, [rows])
+
+  const isDirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(rows), [draft, rows])
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty)
+    return () => onDirtyChange?.(false)
+  }, [isDirty, onDirtyChange])
 
   const map = valuesOf(draft)
 
@@ -41,9 +48,14 @@ export default function HomeEditor({ rows = [] }) {
     setNotice('')
     try {
       await saveSectionToFirestore('portada', draft)
-      setNotice('Textos de portada actualizados en la tienda.')
+      const message = 'Textos de portada actualizados en la tienda.'
+      setNotice(message)
+      onNotify?.(message, 'success')
+      onDirtyChange?.(false)
     } catch (err) {
-      setError(err.message || 'Revisa los límites de texto.')
+      const message = err.message || 'Revisa los límites de texto.'
+      setError(message)
+      onNotify?.(message, 'error')
     } finally {
       setSaving(false)
     }

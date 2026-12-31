@@ -4,6 +4,7 @@ import { backup } from '../src/config/data.js'
 import {
   createEmptyProduct,
   deleteProduct,
+  duplicateProductDraft,
   filterAdminProducts,
   generateUniqueProductId,
   parseFlowerQuantities,
@@ -11,6 +12,7 @@ import {
   serializeFlowerQuantities,
   serializeFlowersAndColors,
   slugifyId,
+  summarizeAdminProducts,
   toggleProductFlag,
   upsertProduct,
 } from '../src/features/admin/productModel.js'
@@ -73,4 +75,13 @@ test('filterAdminProducts filtra por texto, colección y estado', () => {
   assert.equal(filterAdminProducts(rows, { category: 'reyna' }).length, 1)
   assert.equal(filterAdminProducts(rows, { status: 'ocultos' }).length, 1)
   assert.equal(filterAdminProducts(rows, { status: 'oferta' }).length, 1)
+
+  const summary = summarizeAdminProducts(rows)
+  assert.deepEqual(summary, { total: 2, visibles: 1, ocultos: 1, agotados: 1, ofertas: 1, cotizar: 0 })
+
+  const copy = duplicateProductDraft(rows, 'a')
+  assert.equal(copy.nombre, 'Suspiros Rojo (Copia)')
+  assert.equal(copy.visible, 'NO')
+  assert.notEqual(copy.id, 'a')
+  assert.equal(duplicateProductDraft(rows, 'inexistente'), null)
 })

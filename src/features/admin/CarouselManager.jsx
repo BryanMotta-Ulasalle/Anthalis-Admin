@@ -10,7 +10,7 @@ import {
   upsertOrderedRow,
 } from './sectionsModel.js'
 
-export default function CarouselManager({ slides = [], products = [], categories = [], user }) {
+export default function CarouselManager({ slides = [], products = [], categories = [], user, onNotify }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -26,9 +26,12 @@ export default function CarouselManager({ slides = [], products = [], categories
     try {
       await saveSectionToFirestore('carrusel', nextRows)
       setNotice(message)
+      onNotify?.(message, 'success')
       return true
     } catch (err) {
-      setError(err.message || 'No se pudo guardar el carrusel.')
+      const errMsg = err.message || 'No se pudo guardar el carrusel.'
+      setError(errMsg)
+      onNotify?.(errMsg, 'error')
       return false
     } finally {
       setSaving(false)

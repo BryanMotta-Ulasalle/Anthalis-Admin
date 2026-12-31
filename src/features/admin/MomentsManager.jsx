@@ -10,7 +10,7 @@ import {
   upsertOrderedRow,
 } from './sectionsModel.js'
 
-export default function MomentsManager({ moments = [], user }) {
+export default function MomentsManager({ moments = [], user, onNotify }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -26,9 +26,12 @@ export default function MomentsManager({ moments = [], user }) {
     try {
       await saveSectionToFirestore('momentos', nextRows)
       setNotice(message)
+      onNotify?.(message, 'success')
       return true
     } catch (err) {
-      setError(err.message || 'No se pudo guardar Momentos.')
+      const errMsg = err.message || 'No se pudo guardar Momentos.'
+      setError(errMsg)
+      onNotify?.(errMsg, 'error')
       return false
     } finally {
       setSaving(false)
