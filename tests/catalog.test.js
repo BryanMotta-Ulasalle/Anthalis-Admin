@@ -65,6 +65,9 @@ test('dejar precio vacío admite la hoja y no transforma el producto en un impor
   assert.doesNotMatch(message,/Subtotal|S\/\s*0/)
 })
 test('respuestas antiguas de Sheets no muestran el destino anterior ni textos internos',()=>{
+  for(const q of backup.preguntas){
+    assert.doesNotMatch(q.respuesta,/propuesta|prueba|fictici|demostraci/i)
+  }
   for(const id of ['comprar','precio']){
     const legacy={id,respuesta:'Esta propuesta usa un número de prueba y precios ficticios.'}
     const visible=customerQuestion(legacy)

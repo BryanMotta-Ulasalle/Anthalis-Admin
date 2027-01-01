@@ -1917,7 +1917,7 @@
     {
       "id": "comprar",
       "pregunta": "¿Cómo preparo mi pedido?",
-      "respuesta": "Elige tus arreglos, ajusta las cantidades y completa los detalles. Revisa el mensaje antes de abrir WhatsApp. Esta propuesta dirige los mensajes al número de prueba de Bryan.",
+      "respuesta": "Elige tus arreglos, ajusta las cantidades y completa los detalles. Revisa tu mensaje y envíalo por WhatsApp para coordinar disponibilidad, pago y entrega con Anthalis.",
       "visible": "SI",
       "orden": "1",
       "catalogo": "2027"
@@ -1933,7 +1933,7 @@
     {
       "id": "precio",
       "pregunta": "¿Los precios son definitivos?",
-      "respuesta": "No. Todos los importes de esta propuesta son ficticios y sirven para demostrar el catálogo. El negocio debe confirmar precios, disponibilidad y costo de entrega.",
+      "respuesta": "Los precios publicados corresponden a los arreglos indicados. Si un diseño aparece como «Por cotizar», consulta su importe por WhatsApp. El costo de entrega se coordina por separado.",
       "visible": "SI",
       "orden": "3",
       "catalogo": "2027"
@@ -1949,7 +1949,7 @@
     {
       "id": "tallas",
       "pregunta": "¿Qué tamaños tienen los arreglos?",
-      "respuesta": "El catálogo muestra tallas pequeñas, medianas y grandes. La correspondencia exacta de los modelos Luna de rosa queda pendiente de confirmar.",
+      "respuesta": "Los arreglos se ofrecen en tallas pequeña, mediana y grande, según el diseño elegido. Si necesitas una medida o cantidad especial de flores, consúltalo por WhatsApp.",
       "visible": "SI",
       "orden": "5",
       "catalogo": "2027"
