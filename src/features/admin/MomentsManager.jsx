@@ -118,11 +118,20 @@ export default function MomentsManager({ moments = [], user, onNotify, onDirtyCh
             <span>Recorte cuadrado 1:1</span>
           </label>
           {editing.row.imagen && (
-            <img
-              src={imageFor(editing.row.imagen)}
-              alt="Vista previa"
-              className="w-36 h-36 rounded-xl object-cover border border-[#2c271f]"
-            />
+            <div className="flex items-center gap-3">
+              <img
+                src={imageFor(editing.row.imagen)}
+                alt="Vista previa"
+                className="w-36 h-36 rounded-xl object-cover border border-[#2c271f] shrink-0"
+              />
+              <button
+                type="button"
+                onClick={() => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: '' } }))}
+                className="min-h-[34px] px-3 rounded-full border border-[#2c271f] text-xs text-[#b8ad98] hover:text-red-300 hover:border-red-500/40 cursor-pointer transition"
+              >
+                Quitar foto
+              </button>
+            </div>
           )}
           <input
             type="text"

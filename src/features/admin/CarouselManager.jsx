@@ -33,6 +33,17 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
 
   const sorted = [...slides].sort((a, b) => Number(a.orden) - Number(b.orden))
   const categoryGroups = groupCategoriesByCollection(mainCategories, categories)
+  const liveSlideIds = new Set(
+    sorted
+      .filter(slide => {
+        if (slide.activo !== 'SI') return false
+        const linkedProduct = products.find(p => p.id === slide.producto_id)
+        const linkedCat = categories.find(c => c.id === slide.subcategoria_id)
+        return Boolean(slide.imagen || linkedProduct?.imagen || linkedCat?.imagen)
+      })
+      .slice(0, 6)
+      .map(slide => slide.id),
+  )
 
   async function persist(nextRows, message) {
     setSaving(true)
@@ -187,6 +198,35 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
               />
             </label>
           </div>
+          {(() => {
+            const linkedProduct = products.find(p => p.id === editing.row.producto_id)
+            const linkedCat = categories.find(c => c.id === editing.row.subcategoria_id)
+            const effectiveImage = editing.row.imagen || linkedProduct?.imagen || linkedCat?.imagen || ''
+            if (!effectiveImage) return null
+            return (
+              <div className="flex items-center gap-3">
+                <img
+                  src={imageFor(effectiveImage)}
+                  alt="Vista previa de tarjeta"
+                  className="w-24 h-24 rounded-xl object-contain bg-[#16130f] border border-[#2c271f] shrink-0"
+                />
+                <div className="space-y-2">
+                  <p className="text-[11px] text-[#8f8574]">
+                    {editing.row.imagen ? 'Foto personalizada' : 'Heredada del vínculo'}
+                  </p>
+                  {editing.row.imagen && (
+                    <button
+                      type="button"
+                      onClick={() => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: '' } }))}
+                      className="min-h-[34px] px-3 rounded-full border border-[#2c271f] text-xs text-[#b8ad98] hover:text-red-300 hover:border-red-500/40 cursor-pointer transition"
+                    >
+                      Quitar foto
+                    </button>
+                  )}
+                </div>
+              </div>
+            )
+          })()}
           <input
             type="text"
             value={editing.row.imagen || ''}
@@ -309,13 +349,23 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
                   className="w-14 h-14 rounded-xl object-contain bg-[#0c0b0a] border border-[#2c271f] shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <span className="px-2 py-0.5 rounded-md bg-[#0c0b0a] border border-[#2c271f] text-[10px] font-semibold text-[#c8a45c] admin-num shrink-0">
                       #{slide.orden}
                     </span>
                     <p className="admin-heading text-sm text-[#efe7d6] truncate">
                       {title}
                     </p>
+                    {liveSlideIds.has(slide.id) && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#c8a45c]/20 border border-[#c8a45c]/50 text-[#e2c585] shrink-0">
+                        En portada
+                      </span>
+                    )}
+                    {slide.activo === 'SI' && !previewImage && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-950/60 border border-amber-500/40 text-amber-200 shrink-0">
+                        Sin foto
+                      </span>
+                    )}
                   </div>
                   <p className="text-[11px] text-[#8f8574] truncate mt-0.5">
                     {slide.producto_id ? `Producto: ${slide.producto_id}` : slide.subcategoria_id ? `Subcategoría: ${linkedCat?.nombre || slide.subcategoria_id}` : 'Personalizada'}

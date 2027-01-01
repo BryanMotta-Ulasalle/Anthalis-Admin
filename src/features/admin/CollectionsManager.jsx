@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { imageFor } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
+import { generalCatalogUrl } from '../../utils/navigation.js'
 import AdminIcon from './AdminIcons.jsx'
 import ConfirmDeleteButton from './ConfirmDeleteButton.jsx'
 import { slugifyId } from './productModel.js'
@@ -305,6 +306,22 @@ export default function CollectionsManager({ mainCategories = [], categories = [
             />
             <span>Recorte cuadrado 1:1</span>
           </label>
+          {editing.row.imagen && (
+            <div className="flex items-center gap-3">
+              <img
+                src={imageFor(editing.row.imagen)}
+                alt="Vista previa de portada"
+                className="w-24 h-24 rounded-xl object-cover bg-[#0c0b0a] border border-[#2c271f] shrink-0"
+              />
+              <button
+                type="button"
+                onClick={() => setEditing(prev => ({ ...prev, row: { ...prev.row, imagen: '' } }))}
+                className="min-h-[34px] px-3 rounded-full border border-[#2c271f] text-xs text-[#b8ad98] hover:text-red-300 hover:border-red-500/40 cursor-pointer transition"
+              >
+                Quitar foto
+              </button>
+            </div>
+          )}
           <input
             type="text"
             value={editing.row.imagen || ''}
@@ -544,6 +561,25 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                   </button>
                 </div>
                 <div className="flex items-center gap-1.5">
+                  {isVisible && (
+                    <a
+                      href={
+                        isCollectionRow
+                          ? generalCatalogUrl({ category: row.id })
+                          : generalCatalogUrl({
+                              category: row.categoria_padre || 'colecciones',
+                              subcategory: row.id,
+                            })
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Ver en la tienda"
+                      aria-label={`Ver ${row.nombre} en la tienda`}
+                      className="w-[34px] h-[34px] rounded-full border border-[#2c271f] bg-[#0c0b0a] text-[#b8ad98] hover:text-[#e2c585] hover:border-[#c8a45c]/50 flex items-center justify-center transition"
+                    >
+                      <AdminIcon name="external" size={13} />
+                    </a>
+                  )}
                   <button
                     type="button"
                     disabled={saving}

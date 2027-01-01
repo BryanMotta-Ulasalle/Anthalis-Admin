@@ -4,6 +4,7 @@ import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { money, priceCents } from '../../utils/content.js'
 import { requiresQuote } from '../../utils/presentation.js'
 import { hasOffer } from '../../utils/pricing.js'
+import { productUrl } from '../../utils/navigation.js'
 import AdminIcon from './AdminIcons.jsx'
 import ProductEditor from './ProductEditor.jsx'
 import { groupCategoriesByCollection } from './sectionsModel.js'
@@ -374,6 +375,18 @@ export default function ProductsManager({ products = [], mainCategories = [], ca
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {product.visible === 'SI' && (
+                        <a
+                          href={productUrl(product.id)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Ver en la tienda"
+                          aria-label={`Ver ${product.nombre} en la tienda`}
+                          className="w-[32px] h-[32px] rounded-full border border-[#2c271f] bg-[#0c0b0a] text-[#b8ad98] hover:text-[#e2c585] hover:border-[#c8a45c]/50 flex items-center justify-center transition"
+                        >
+                          <AdminIcon name="external" size={13} />
+                        </a>
+                      )}
                       <button
                         type="button"
                         onClick={() => handleDuplicateProduct(product.id)}
