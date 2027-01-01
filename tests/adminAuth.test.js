@@ -16,6 +16,7 @@ test('isAuthorizedAdminEmail valida correo administrador sin distinguir mayúscu
   assert.equal(isAuthorizedAdminEmail('Admin@Anthalis.pe', 'admin@anthalis.pe'), true)
   assert.equal(isAuthorizedAdminEmail('intruso@gmail.com', 'admin@anthalis.pe'), false)
   assert.equal(isAuthorizedAdminEmail('', 'admin@anthalis.pe'), false)
+  assert.equal(isAuthorizedAdminEmail('admin@anthalis.pe', ''), false)
 })
 
 test('friendlyAuthError traduce códigos comunes de Firebase Auth', () => {

@@ -39,6 +39,13 @@ test('verifyFirebaseIdToken valida correo administrador', async () => {
     fetcher,
   })
   assert.equal(denied, null)
+
+  const missingAdmin = await verifyFirebaseIdToken('tok', {
+    apiKey: 'key',
+    adminEmail: '',
+    fetcher,
+  })
+  assert.equal(missingAdmin, null)
 })
 
 test('momentos admite enlaces HTTPS públicos de Cloudinary además de claves locales', () => {

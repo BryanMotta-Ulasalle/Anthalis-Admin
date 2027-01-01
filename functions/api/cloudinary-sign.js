@@ -28,7 +28,7 @@ export async function signCloudinaryParamsWeb(params, apiSecret) {
 }
 
 export async function verifyFirebaseIdToken(idToken, { apiKey, adminEmail, fetcher = fetch } = {}) {
-  if (!idToken || !apiKey) return null
+  if (!idToken || !apiKey || !String(adminEmail || '').trim()) return null
   const response = await fetcher(
     `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
     {
@@ -41,7 +41,7 @@ export async function verifyFirebaseIdToken(idToken, { apiKey, adminEmail, fetch
   const data = await response.json()
   const user = data?.users?.[0]
   if (!user?.email) return null
-  if (adminEmail && user.email.toLowerCase() !== adminEmail.trim().toLowerCase()) return null
+  if (user.email.toLowerCase() !== adminEmail.trim().toLowerCase()) return null
   return user
 }
 
@@ -66,8 +66,8 @@ export async function onRequestPost({ request, env }) {
   const apiKey = env.CLOUDINARY_API_KEY || ''
   const apiSecret = env.CLOUDINARY_API_SECRET || ''
 
-  if (!cloudName || !apiKey || !apiSecret || !firebaseApiKey) {
-    return json(500, { error: 'Falta configuración de Cloudinary o Firebase en el servidor' })
+  if (!cloudName || !apiKey || !apiSecret || !firebaseApiKey || !adminEmail) {
+    return json(500, { error: 'Falta configuración de Cloudinary, Firebase o ADMIN_EMAIL en el servidor' })
   }
 
   try {

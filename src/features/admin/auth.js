@@ -16,7 +16,7 @@ export function configuredAdminEmail() {
 
 export function isAuthorizedAdminEmail(email, expected = configuredAdminEmail()) {
   if (!email) return false
-  if (!expected) return true
+  if (!String(expected || '').trim()) return false
   return String(email).trim().toLowerCase() === expected.trim().toLowerCase()
 }
 
