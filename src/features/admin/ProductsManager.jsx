@@ -31,6 +31,7 @@ const STATUS_FILTERS = [
   { id: 'todos', label: 'Todos' },
   { id: 'visibles', label: 'Visibles' },
   { id: 'ocultos', label: 'Ocultos' },
+  { id: 'destacados', label: 'Destacados' },
   { id: 'agotados', label: 'Agotados' },
   { id: 'oferta', label: 'En oferta' },
   { id: 'cotizar', label: 'Por cotizar' },
@@ -479,7 +480,16 @@ export default function ProductsManager({ products = [], mainCategories = [], ca
               </div>
 
               {inlinePrice?.id === product.id && (
-                <div className="rounded-xl border border-[#7a5f2c] bg-[#0c0b0a] p-3.5 space-y-2.5 text-xs">
+                <form
+                  onSubmit={e => {
+                    e.preventDefault()
+                    void handleSaveInlinePrice()
+                  }}
+                  onKeyDown={e => {
+                    if (e.key === 'Escape') setInlinePrice(null)
+                  }}
+                  className="rounded-xl border border-[#7a5f2c] bg-[#0c0b0a] p-3.5 space-y-2.5 text-xs"
+                >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-[#e2c585]">Edición rápida de precio</span>
                     <label className="inline-flex items-center gap-1.5 text-[11px] text-[#b8ad98] cursor-pointer">
@@ -508,6 +518,7 @@ export default function ProductsManager({ products = [], mainCategories = [], ca
                           <input
                             type="text"
                             inputMode="decimal"
+                            autoFocus
                             value={inlinePrice.precio}
                             onChange={e => setInlinePrice(prev => ({ ...prev, precio: e.target.value }))}
                             placeholder="90.00"
@@ -554,15 +565,14 @@ export default function ProductsManager({ products = [], mainCategories = [], ca
                       Cancelar
                     </button>
                     <button
-                      type="button"
+                      type="submit"
                       disabled={saving}
-                      onClick={handleSaveInlinePrice}
                       className="admin-pill-save min-h-[34px] px-4 rounded-full text-[11px] cursor-pointer"
                     >
                       Guardar
                     </button>
                   </div>
-                </div>
+                </form>
               )}
             </article>
           )

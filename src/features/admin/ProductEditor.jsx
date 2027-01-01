@@ -218,13 +218,28 @@ export default function ProductEditor({
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowMobilePreview(prev => !prev)}
-          className="lg:hidden min-h-[40px] px-4 rounded-full border border-[#2c271f] bg-[#16130f] text-xs font-medium text-[#efe7d6] hover:border-[#c8a45c] cursor-pointer transition"
-        >
-          {showMobilePreview ? 'Ocultar tarjeta' : 'Ver tarjeta'}
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowMobilePreview(prev => !prev)}
+            className="lg:hidden min-h-[40px] px-4 rounded-full border border-[#2c271f] bg-[#16130f] text-xs font-medium text-[#efe7d6] hover:border-[#c8a45c] cursor-pointer transition"
+          >
+            {showMobilePreview ? 'Ocultar tarjeta' : 'Ver tarjeta'}
+          </button>
+          {(isDirty || isNew) && (
+            <button
+              type="button"
+              disabled={saving || uploading}
+              onClick={() => {
+                setAttemptedSave(true)
+                onSave(draft)
+              }}
+              className="admin-pill-save min-h-[38px] px-4 rounded-full text-xs cursor-pointer"
+            >
+              {saving ? 'Guardando…' : 'Guardar'}
+            </button>
+          )}
+        </div>
       </div>
 
       {confirmExit && (

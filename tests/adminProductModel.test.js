@@ -69,14 +69,17 @@ test('upsertProduct crea, edita, valida y deleteProduct elimina sin mutar', () =
 
 test('filterAdminProducts filtra por texto, colección y estado', () => {
   const rows = [
-    { ...createEmptyProduct('suspiros'), id: 'a', nombre: 'Suspiros Rojo', visible: 'SI', disponible: 'SI', en_oferta: 'SI' },
-    { ...createEmptyProduct('reyna'), id: 'b', nombre: 'Reyna Blanco', visible: 'NO', disponible: 'NO', en_oferta: 'NO' },
+    { ...createEmptyProduct('suspiros'), id: 'a', nombre: 'Suspiros Rojo', visible: 'SI', disponible: 'SI', en_oferta: 'SI', destacado: 'SI', precio: '90.00' },
+    { ...createEmptyProduct('reyna'), id: 'b', nombre: 'Reyna Blanco', visible: 'NO', disponible: 'NO', en_oferta: 'NO', destacado: 'NO', precio: '' },
   ]
 
   assert.equal(filterAdminProducts(rows, { query: 'rojo' }).length, 1)
   assert.equal(filterAdminProducts(rows, { category: 'reyna' }).length, 1)
   assert.equal(filterAdminProducts(rows, { status: 'ocultos' }).length, 1)
+  assert.equal(filterAdminProducts(rows, { status: 'destacados' }).length, 1)
   assert.equal(filterAdminProducts(rows, { status: 'oferta' }).length, 1)
+  assert.equal(filterAdminProducts(rows, { status: 'cotizar' }).length, 1)
+  assert.equal(filterAdminProducts(rows, { status: 'cotizar' })[0].id, 'b')
 
   const summary = summarizeAdminProducts(rows)
   assert.deepEqual(summary, { total: 2, visibles: 1, ocultos: 1, agotados: 1, ofertas: 1, cotizar: 0 })

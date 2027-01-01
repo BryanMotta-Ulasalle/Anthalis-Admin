@@ -1,6 +1,7 @@
 import { customizationFields } from '../../config/customizationFields.js'
 import { priceCents, validateSection } from '../../utils/content.js'
 import { cloudinaryImageUrl } from '../../utils/imageSource.js'
+import { requiresQuote } from '../../utils/presentation.js'
 import { preferenceColors, wrappingColors } from '../bouquet-search/flowerFilters.js'
 
 export const PRODUCT_TYPES = [
@@ -150,9 +151,10 @@ export function filterAdminProducts(rows = [], { query = '', category = 'todos',
     }
     if (status === 'visibles' && row.visible !== 'SI') return false
     if (status === 'ocultos' && row.visible !== 'NO') return false
+    if (status === 'destacados' && row.destacado !== 'SI') return false
     if (status === 'agotados' && row.disponible === 'SI') return false
     if (status === 'oferta' && row.en_oferta !== 'SI') return false
-    if (status === 'cotizar' && row.consultar_precio !== 'SI' && row.precio_tipo === 'CONFIRMADO') return false
+    if (status === 'cotizar' && !requiresQuote(row)) return false
 
     if (q) {
       const haystack = [row.nombre, row.id, row.codigo, row.categoria, row.flores_y_colores]
