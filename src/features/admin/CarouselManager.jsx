@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { imageFor } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
@@ -13,13 +13,23 @@ import {
   upsertOrderedRow,
 } from './sectionsModel.js'
 
-export default function CarouselManager({ slides = [], products = [], mainCategories = [], categories = [], user, onNotify }) {
+export default function CarouselManager({ slides = [], products = [], mainCategories = [], categories = [], user, onNotify, onDirtyChange }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [dragIndex, setDragIndex] = useState(null)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+
+  const isDirty = useMemo(
+    () => Boolean(editing && JSON.stringify(editing.row) !== editing.initialSnapshot),
+    [editing],
+  )
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty)
+    return () => onDirtyChange?.(false)
+  }, [isDirty, onDirtyChange])
 
   const sorted = [...slides].sort((a, b) => Number(a.orden) - Number(b.orden))
   const categoryGroups = groupCategoriesByCollection(mainCategories, categories)
@@ -233,7 +243,8 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
           onClick={() => {
             setError('')
             setNotice('')
-            setEditing({ row: createEmptyCarouselSlide(sorted), isNew: true, originalId: '' })
+            const row = createEmptyCarouselSlide(sorted)
+            setEditing({ row, isNew: true, originalId: '', initialSnapshot: JSON.stringify(row) })
           }}
           className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
         >
@@ -365,7 +376,12 @@ export default function CarouselManager({ slides = [], products = [], mainCatego
                       if (isEditingThis) {
                         setEditing(null)
                       } else {
-                        setEditing({ row: slide, isNew: false, originalId: slide.id })
+                        setEditing({
+                          row: slide,
+                          isNew: false,
+                          originalId: slide.id,
+                          initialSnapshot: JSON.stringify(slide),
+                        })
                       }
                     }}
                     className={`min-h-[34px] px-3.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${

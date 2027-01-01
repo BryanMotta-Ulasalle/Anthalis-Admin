@@ -44,8 +44,9 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
   const isDirty = useMemo(
     () =>
       JSON.stringify(businessDraft) !== JSON.stringify(businessRows) ||
-      JSON.stringify(infoDraft) !== JSON.stringify(infoRows),
-    [businessDraft, businessRows, infoDraft, infoRows],
+      JSON.stringify(infoDraft) !== JSON.stringify(infoRows) ||
+      Boolean(editingFaq && JSON.stringify(editingFaq.row) !== editingFaq.initialSnapshot),
+    [businessDraft, businessRows, infoDraft, infoRows, editingFaq],
   )
 
   useEffect(() => {
@@ -278,7 +279,10 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => setEditingFaq({ row: createEmptyFaq(sortedFaq), isNew: true, originalId: '' })}
+              onClick={() => {
+                const row = createEmptyFaq(sortedFaq)
+                setEditingFaq({ row, isNew: true, originalId: '', initialSnapshot: JSON.stringify(row) })
+              }}
               className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
             >
               <AdminIcon name="plus" size={16} />
@@ -354,7 +358,16 @@ export default function BusinessFaqManager({ businessRows = [], infoRows = [], f
                     <button
                       type="button"
                       onClick={() =>
-                        setEditingFaq(isEditingThis ? null : { row: item, isNew: false, originalId: item.id })
+                        setEditingFaq(
+                          isEditingThis
+                            ? null
+                            : {
+                                row: item,
+                                isNew: false,
+                                originalId: item.id,
+                                initialSnapshot: JSON.stringify(item),
+                              },
+                        )
                       }
                       className={`min-h-[34px] px-3.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${
                         isEditingThis

@@ -292,6 +292,7 @@ export default function AdminShell({ user, content }) {
               categories={content.categorias?.rows ?? []}
               user={user}
               onNotify={showToast}
+              onDirtyChange={setHasUnsavedChanges}
             />
           )}
 
@@ -303,11 +304,17 @@ export default function AdminShell({ user, content }) {
               categories={content.categorias?.rows ?? []}
               user={user}
               onNotify={showToast}
+              onDirtyChange={setHasUnsavedChanges}
             />
           )}
 
           {activeTab === 'momentos' && (
-            <MomentsManager moments={content.momentos?.rows ?? []} user={user} onNotify={showToast} />
+            <MomentsManager
+              moments={content.momentos?.rows ?? []}
+              user={user}
+              onNotify={showToast}
+              onDirtyChange={setHasUnsavedChanges}
+            />
           )}
 
           {activeTab === 'portada' && (

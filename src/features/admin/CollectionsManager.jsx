@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { imageFor } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
@@ -30,16 +30,31 @@ const COLLECTION_SWATCH = {
   'orbitas-doradas': '#8fbac9',
 }
 
-export default function CollectionsManager({ mainCategories = [], categories = [], user, onNotify }) {
+export default function CollectionsManager({ mainCategories = [], categories = [], user, onNotify, onDirtyChange }) {
   const [subTab, setSubTab] = useState('colecciones')
   const [collectionFilter, setCollectionFilter] = useState('todas')
-  const [editing, setEditing] = useState(null) // { section, row, isNew, originalId }
+  const [editing, setEditing] = useState(null) // { section, row, isNew, originalId, initialSnapshot }
+  const [unlockId, setUnlockId] = useState(false)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [squareCrop, setSquareCrop] = useState(false)
   const [dragIndex, setDragIndex] = useState(null)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+
+  const isDirty = useMemo(
+    () => Boolean(editing && JSON.stringify(editing.row) !== editing.initialSnapshot),
+    [editing],
+  )
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty)
+    return () => onDirtyChange?.(false)
+  }, [isDirty, onDirtyChange])
+
+  useEffect(() => {
+    setUnlockId(false)
+  }, [editing?.originalId, editing?.isNew, editing?.section])
 
   const sortedMain = [...mainCategories].sort((a, b) => Number(a.orden) - Number(b.orden))
   const sortedSubs = [...categories].sort((a, b) => Number(a.orden) - Number(b.orden))
@@ -152,13 +167,15 @@ export default function CollectionsManager({ mainCategories = [], categories = [
     const parentId =
       forcedParentId ||
       (collectionFilter !== 'todas' ? collectionFilter : sortedMain[0]?.id || 'colecciones')
+    const row = isCol
+      ? createEmptyMainCategory(sortedMain)
+      : createEmptySubcategory(sortedSubs, parentId)
     setEditing({
       section: activeSection,
-      row: isCol
-        ? createEmptyMainCategory(sortedMain)
-        : createEmptySubcategory(sortedSubs, parentId),
+      row,
       isNew: true,
       originalId: '',
+      initialSnapshot: JSON.stringify(row),
     })
   }
 
@@ -191,17 +208,39 @@ export default function CollectionsManager({ mainCategories = [], categories = [
             />
           </label>
 
-          <label className="block space-y-1">
-            <span className="text-xs text-[#b8ad98]">Identificador (slug)</span>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor={`col-id-${editing.originalId || 'new'}`} className="text-xs text-[#b8ad98]">
+                Identificador (slug)
+              </label>
+              {!editing.isNew && (
+                <button
+                  type="button"
+                  onClick={() => setUnlockId(prev => !prev)}
+                  className="text-[11px] font-medium text-[#e2c585] hover:underline cursor-pointer"
+                >
+                  {unlockId ? 'Bloquear' : 'Cambiar URL'}
+                </button>
+              )}
+            </div>
             <input
+              id={`col-id-${editing.originalId || 'new'}`}
               type="text"
+              disabled={!editing.isNew && !unlockId}
               value={editing.row.id}
               onChange={e =>
                 setEditing(prev => ({ ...prev, row: { ...prev.row, id: slugifyId(e.target.value) } }))
               }
-              className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] font-mono"
+              className="w-full min-h-[44px] rounded-xl bg-[#0c0b0a] border border-[#2c271f] px-3 text-sm text-[#efe7d6] font-mono disabled:opacity-60 disabled:cursor-not-allowed"
             />
-          </label>
+            {!editing.isNew && unlockId && (
+              <p role="alert" className="text-[11px] text-amber-300 leading-snug pt-0.5">
+                {editing.section === 'categorias_principales'
+                  ? 'Cambiar este identificador puede desvincular las subcategorías que pertenecen a esta categoría.'
+                  : 'Cambiar este identificador puede romper enlaces compartidos o productos vinculados a esta subcategoría.'}
+              </p>
+            )}
+          </div>
         </div>
 
         {editing.section === 'categorias' && (
@@ -530,7 +569,13 @@ export default function CollectionsManager({ mainCategories = [], categories = [
                       if (isEditingThis) {
                         setEditing(null)
                       } else {
-                        setEditing({ section: activeSection, row, isNew: false, originalId: row.id })
+                        setEditing({
+                          section: activeSection,
+                          row,
+                          isNew: false,
+                          originalId: row.id,
+                          initialSnapshot: JSON.stringify(row),
+                        })
                       }
                     }}
                     className={`min-h-[34px] px-3.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${

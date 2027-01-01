@@ -67,6 +67,11 @@ export default function ProductEditor({
   const [confirmExit, setConfirmExit] = useState(false)
   const [squareCrop, setSquareCrop] = useState(true)
   const [attemptedSave, setAttemptedSave] = useState(false)
+  const [unlockId, setUnlockId] = useState(false)
+
+  useEffect(() => {
+    setUnlockId(false)
+  }, [initialProduct?.id, isNew])
 
   const initialSnapshot = useMemo(() => JSON.stringify(initialProduct), [initialProduct])
   const isDirty = useMemo(() => {
@@ -318,16 +323,36 @@ export default function ProductEditor({
                   />
                 </label>
 
-                <label className="block space-y-1">
-                  <span className="text-xs text-[#b8ad98]">Identificador URL (slug)</span>
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="product-slug-input" className="text-xs text-[#b8ad98]">
+                      Identificador URL (slug)
+                    </label>
+                    {!isNew && (
+                      <button
+                        type="button"
+                        onClick={() => setUnlockId(prev => !prev)}
+                        className="text-[11px] font-medium text-[#e2c585] hover:underline cursor-pointer"
+                      >
+                        {unlockId ? 'Bloquear' : 'Cambiar URL'}
+                      </button>
+                    )}
+                  </div>
                   <input
+                    id="product-slug-input"
                     type="text"
+                    disabled={!isNew && !unlockId}
                     value={draft.id}
                     onChange={e => setDraft(prev => ({ ...prev, id: slugifyId(e.target.value), _idTouched: true }))}
-                    placeholder="suspiros-05"
-                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm font-mono"
+                    placeholder="princesa-pm1"
+                    className="admin-input w-full min-h-[44px] rounded-xl px-3 text-sm font-mono disabled:opacity-60 disabled:cursor-not-allowed"
                   />
-                </label>
+                  {!isNew && unlockId && (
+                    <p role="alert" className="text-[11px] text-amber-300 leading-snug pt-0.5">
+                      Cambiar este identificador puede romper enlaces compartidos o tarjetas del carrusel vinculadas a este arreglo.
+                    </p>
+                  )}
+                </div>
               </div>
 
               <label className="block space-y-1">

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { imageFor } from '../../config/data.js'
 import { saveSectionToFirestore } from '../../lib/catalogStore.js'
 import { uploadImageToCloudinary } from '../../lib/cloudinaryUpload.js'
@@ -12,7 +12,7 @@ import {
   upsertOrderedRow,
 } from './sectionsModel.js'
 
-export default function MomentsManager({ moments = [], user, onNotify }) {
+export default function MomentsManager({ moments = [], user, onNotify, onDirtyChange }) {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -20,6 +20,16 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
   const [dragIndex, setDragIndex] = useState(null)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+
+  const isDirty = useMemo(
+    () => Boolean(editing && JSON.stringify(editing.row) !== editing.initialSnapshot),
+    [editing],
+  )
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty)
+    return () => onDirtyChange?.(false)
+  }, [isDirty, onDirtyChange])
 
   const sorted = [...moments].sort((a, b) => Number(a.orden) - Number(b.orden))
 
@@ -187,7 +197,8 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
           onClick={() => {
             setError('')
             setNotice('')
-            setEditing({ row: createEmptyMoment(sorted), isNew: true, originalId: '' })
+            const row = createEmptyMoment(sorted)
+            setEditing({ row, isNew: true, originalId: '', initialSnapshot: JSON.stringify(row) })
           }}
           className="admin-btn-gold min-h-[44px] px-4 sm:px-5 rounded-xl text-xs font-semibold cursor-pointer"
         >
@@ -324,7 +335,12 @@ export default function MomentsManager({ moments = [], user, onNotify }) {
                     if (isEditingThis) {
                       setEditing(null)
                     } else {
-                      setEditing({ row: item, isNew: false, originalId: item.id })
+                      setEditing({
+                        row: item,
+                        isNew: false,
+                        originalId: item.id,
+                        initialSnapshot: JSON.stringify(item),
+                      })
                     }
                   }}
                   className={`min-h-[34px] px-3.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition ${
